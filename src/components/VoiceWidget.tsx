@@ -1,7 +1,7 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Mic, MicOff, Volume2, VolumeX, MessageCircle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +20,16 @@ export const VoiceWidget = () => {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentUserInput, setCurrentUserInput] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when messages change
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   // Simulated responses for demo
   const simulatedResponses = {
@@ -189,34 +199,37 @@ export const VoiceWidget = () => {
           </div>
 
           {/* Chat Messages */}
-          <div className="h-64 overflow-y-auto p-4 space-y-3">
-            {messages.length === 0 ? (
-              <div className="text-center text-gray-500 text-sm">
-                <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p>Hi! I'm Omar's AI assistant.</p>
-                <p>Click the microphone to start talking!</p>
-              </div>
-            ) : (
-              messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={cn("flex", {
-                    'justify-end': message.type === 'user',
-                    'justify-start': message.type === 'agent'
-                  })}
-                >
+          <ScrollArea className="h-64 p-4">
+            <div className="space-y-3">
+              {messages.length === 0 ? (
+                <div className="text-center text-gray-500 text-sm">
+                  <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p>Hi! I'm Omar's AI assistant.</p>
+                  <p>Click the microphone to start talking!</p>
+                </div>
+              ) : (
+                messages.map((message) => (
                   <div
-                    className={cn("max-w-[80%] p-3 rounded-lg text-sm", {
-                      'bg-primary text-primary-foreground': message.type === 'user',
-                      'bg-gray-100 text-gray-900': message.type === 'agent'
+                    key={message.id}
+                    className={cn("flex", {
+                      'justify-end': message.type === 'user',
+                      'justify-start': message.type === 'agent'
                     })}
                   >
-                    {message.text}
+                    <div
+                      className={cn("max-w-[80%] p-3 rounded-lg text-sm", {
+                        'bg-primary text-primary-foreground': message.type === 'user',
+                        'bg-gray-100 text-gray-900': message.type === 'agent'
+                      })}
+                    >
+                      {message.text}
+                    </div>
                   </div>
-                </div>
-              ))
-            )}
-          </div>
+                ))
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          </ScrollArea>
 
           {/* Demo Input (for testing) */}
           <div className="p-4 border-t border-b bg-gray-50">
