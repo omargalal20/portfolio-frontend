@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -133,7 +132,7 @@ export const Projects = () => {
                       <Button variant="outline" size="sm" asChild>
                         <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
                           <ArrowRight className="w-4 h-4 mr-2" />
-                          Learn More
+                          {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
                         </a>
                       </Button>
                     ) : null}
