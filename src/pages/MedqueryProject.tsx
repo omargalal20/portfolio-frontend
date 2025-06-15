@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -267,6 +266,22 @@ const MedqueryProject = () => {
             </TabsContent>
 
             <TabsContent value="tech-stack" className="space-y-8 mt-8">
+              {/* Tech Stack Diagram */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tech Stack Diagram</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-center">
+                    <img 
+                      src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-chatbot-tech-stack.png"
+                      alt="Medical QA Tech Stack"
+                      className="max-w-full h-auto rounded-lg shadow-lg"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Tech Stack Overview */}
               <Card>
                 <CardHeader>
@@ -290,22 +305,6 @@ const MedqueryProject = () => {
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Tech Stack Diagram */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Tech Stack Diagram</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex justify-center">
-                    <img 
-                      src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-chatbot-tech-stack.png"
-                      alt="Medical QA Tech Stack"
-                      className="max-w-full h-auto rounded-lg shadow-lg"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
             </TabsContent>
 
             <TabsContent value="system-design" className="space-y-8 mt-8">
@@ -324,16 +323,23 @@ const MedqueryProject = () => {
                       <p className="text-gray-700 mb-4">
                         This is based on the 3-tier architecture, a software application architecture separating an application into three layers, each with its specific function.
                       </p>
-                      <div className="bg-blue-50 p-4 rounded-lg">
-                        <h5 className="font-medium text-blue-900 mb-2 flex items-center">
-                          <Zap className="w-4 h-4 mr-2" />
-                          Benefits:
-                        </h5>
-                        <p className="text-blue-800 text-sm">
-                          It is simple and does not need extra setup and overhead
-                        </p>
-                      </div>
                     </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Cloud Architecture Diagram */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Cloud Architecture (3 Tier)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-center">
+                    <img 
+                      src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-assistant-development%20-architecture.png"
+                      alt="Medical QA Cloud Architecture"
+                      className="max-w-full h-auto rounded-lg shadow-lg"
+                    />
                   </div>
                 </CardContent>
               </Card>
