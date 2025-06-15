@@ -33,7 +33,7 @@ export const Projects = () => {
         "50% faster deployment with Terraform",
         "Patient-specific recommendations"
       ],
-      github: "https://github.com/omargalal20/medical-assistant-chatbot/tree/master/frontend",
+      github: "https://github.com/omargalal20/medical-assistant-chatbot",
       demo: "#",
       url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/",
       learnMoreRoute: "/projects/medquery"

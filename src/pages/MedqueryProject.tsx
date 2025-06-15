@@ -121,7 +121,7 @@ const MedqueryProject = () => {
                 </a>
               </Button>
               <Button variant="outline" asChild>
-                <a href="#" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/omargalal20/medical-assistant-chatbot" target="_blank" rel="noopener noreferrer">
                   <Github className="w-4 h-4 mr-2" />
                   View Code
                 </a>
