@@ -131,13 +131,52 @@ export const VoiceWidget = () => {
       
       setMessages(prev => [...prev, agentMessage]);
       setConversationState('idle');
-      setCurrentUserInput('');
     }, speakingTime);
   };
 
   const handleSendMessage = () => {
     if (currentUserInput.trim()) {
-      handleSimulatedResponse();
+      // Clear input immediately after user submits
+      const userInput = currentUserInput;
+      setCurrentUserInput('');
+      
+      // Add user message
+      const userMessage: Message = {
+        id: Date.now().toString(),
+        type: 'user',
+        text: userInput,
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, userMessage]);
+
+      // Generate response based on keywords
+      const input = userInput.toLowerCase();
+      let response = simulatedResponses.default;
+      
+      for (const [keyword, reply] of Object.entries(simulatedResponses)) {
+        if (input.includes(keyword)) {
+          response = reply;
+          break;
+        }
+      }
+
+      setConversationState('speaking');
+
+      // Simulate speaking time based on response length
+      const speakingTime = Math.max(2000, response.length * 50);
+      
+      setTimeout(() => {
+        const agentMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          type: 'agent',
+          text: response,
+          timestamp: new Date()
+        };
+        
+        setMessages(prev => [...prev, agentMessage]);
+        setConversationState('idle');
+      }, speakingTime);
     }
   };
 
