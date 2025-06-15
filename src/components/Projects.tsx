@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Github, ArrowRight, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const Projects = () => {
   const projects = [
@@ -33,7 +34,8 @@ export const Projects = () => {
       ],
       github: "#",
       demo: "#",
-      url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/"
+      url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/",
+      learnMoreRoute: "/projects/medquery"
     },
     {
       title: "Supply Chain Data Pipeline",
@@ -104,22 +106,30 @@ export const Projects = () => {
                     )}
                   </div>
 
-                  <div className="flex space-x-3 pt-4">
+                  <div className="flex flex-wrap gap-3 pt-4">
                     <Button variant="outline" size="sm" asChild>
                       <a href={project.github} target="_blank" rel="noopener noreferrer">
                         <Github className="w-4 h-4 mr-2" />
                         Code
                       </a>
                     </Button>
-                    {project.url ? (
+                    {project.url && (
                       <Button size="sm" asChild>
                         <a href={project.url} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="w-4 h-4 mr-2" />
                           Visit App
                         </a>
                       </Button>
+                    )}
+                    {project.learnMoreRoute ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to={project.learnMoreRoute}>
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Learn More
+                        </Link>
+                      </Button>
                     ) : (
-                      <Button size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild>
                         <a href={project.demo} target="_blank" rel="noopener noreferrer">
                           <ArrowRight className="w-4 h-4 mr-2" />
                           Learn More
