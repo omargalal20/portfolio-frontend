@@ -1,0 +1,128 @@
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Github, ArrowRight } from "lucide-react";
+
+export const Projects = () => {
+  const projects = [
+    {
+      title: "Heart Arrhythmia Detection System",
+      description: "Real-time heart arrhythmia detection from wearable ECG sensors using deep learning and signal processing, achieving 90% accuracy.",
+      type: "Bachelor Thesis Project",
+      technologies: ["Python", "Deep Learning", "Signal Processing", "Machine Learning", "Keras", "Wearable Sensors"],
+      highlights: [
+        "90% accuracy in real-time detection",
+        "Single-lead ECG signal processing",
+        "Wearable device integration",
+        "Deep learning model optimization"
+      ],
+      github: "#",
+      demo: "#"
+    },
+    {
+      title: "Medical Q&A Assistant",
+      description: "Healthcare-focused Q&A system providing real-time medical insights to healthcare professionals using advanced AI and FHIR standards.",
+      type: "Featured Project",
+      technologies: ["React", "FastAPI", "LangChain", "LangGraph", "FHIR", "Gemini", "GCP", "Terraform"],
+      highlights: [
+        "Real-time medical insights",
+        "FHIR standard integration",
+        "50% faster deployment with Terraform",
+        "Patient-specific recommendations"
+      ],
+      github: "#",
+      demo: "#"
+    },
+    {
+      title: "Supply Chain Data Pipeline",
+      description: "Transformation pipeline converting tabular supply chain data to graph representations for advanced analytics and route optimization.",
+      type: "Research Project",
+      technologies: ["Python", "Neo4j", "Graph Algorithms", "Data Pipeline", "ETL"],
+      highlights: [
+        "Tabular to graph data transformation",
+        "Route optimization algorithms",
+        "Scalable data processing",
+        "Neo4j graph database integration"
+      ],
+      github: "#",
+      demo: "#"
+    }
+  ];
+
+  return (
+    <section id="projects" className="py-20 bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">Featured Projects</h2>
+          <p className="text-xl text-gray-600">
+            Innovative solutions combining AI, healthcare, and scalable engineering
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+          {projects.map((project, index) => (
+            <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+              <CardHeader>
+                <div className="flex justify-between items-start mb-2">
+                  <Badge variant="outline" className="text-xs">
+                    {project.type}
+                  </Badge>
+                </div>
+                <CardTitle className="text-xl text-gray-900 mb-2">
+                  {project.title}
+                </CardTitle>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  {project.description}
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-semibold text-sm text-gray-900 mb-2">Key Highlights:</h4>
+                    <ul className="space-y-1">
+                      {project.highlights.map((highlight, highlightIndex) => (
+                        <li key={highlightIndex} className="flex items-start text-sm">
+                          <span className="text-primary mr-2 mt-0.5">•</span>
+                          <span className="text-gray-700">{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-1">
+                    {project.technologies.slice(0, 4).map((tech, techIndex) => (
+                      <Badge key={techIndex} variant="secondary" className="text-xs">
+                        {tech}
+                      </Badge>
+                    ))}
+                    {project.technologies.length > 4 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{project.technologies.length - 4} more
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex space-x-3 pt-4">
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={project.github} target="_blank" rel="noopener noreferrer">
+                        <Github className="w-4 h-4 mr-2" />
+                        Code
+                      </a>
+                    </Button>
+                    <Button size="sm" asChild>
+                      <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                        <ArrowRight className="w-4 h-4 mr-2" />
+                        Learn More
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
