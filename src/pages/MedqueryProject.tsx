@@ -11,7 +11,7 @@ const MedqueryProject = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const technologies = ["React", "FastAPI", "LangChain", "LangGraph", "FHIR", "Gemini", "GCP", "Terraform"];
+  const technologies = ["React", "FastAPI", "LangChain", "LangGraph", "FHIR", "Gemini", "GCP", "Terraform", "PostgreSQL"];
   
   const targetUsers = [
     {
