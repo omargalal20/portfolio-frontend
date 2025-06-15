@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,9 @@ export const Projects = () => {
         "Wearable device integration",
         "Deep learning model optimization"
       ],
-      github: "#",
+      github: "https://github.com/omargalal20/real-time-single-lead-ecg-arrhythmia-classifier",
       demo: "#",
-      learnMoreUrl: "https://github.com/omargalal20/real-time-single-lead-ecg-arrhythmia-classifier"
+      learnMoreUrl: "https://drive.google.com/file/d/1lH2KUjMgCjt7rSZhMeeww99G7Oj2qEy2/view?usp=drive_link"
     },
     {
       title: "Medical Q&A Assistant",
@@ -32,7 +33,7 @@ export const Projects = () => {
         "50% faster deployment with Terraform",
         "Patient-specific recommendations"
       ],
-      github: "#",
+      github: "https://github.com/omargalal20/medical-assistant-chatbot/tree/master/frontend",
       demo: "#",
       url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/",
       learnMoreRoute: "/projects/medquery"
@@ -48,9 +49,8 @@ export const Projects = () => {
         "Scalable data processing",
         "Neo4j graph database integration"
       ],
-      github: "#",
-      demo: "#",
-      learnMoreUrl: "https://github.com/omargalal20/Supply-Chain-Data-Analysis"
+      github: "https://github.com/omargalal20/Supply-Chain-Data-Analysis",
+      demo: "#"
     }
   ];
 
