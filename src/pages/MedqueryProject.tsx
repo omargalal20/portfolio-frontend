@@ -67,11 +67,6 @@ const MedqueryProject = () => {
 
   const systemDesignImages = [
     {
-      title: "Tech Stack",
-      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-chatbot-tech-stack.png",
-      alt: "Medical QA Tech Stack"
-    },
-    {
       title: "High-Level Design",
       url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-high-level-architecture.png",
       alt: "Medical QA High-Level Architecture"
@@ -85,11 +80,6 @@ const MedqueryProject = () => {
       title: "Patient Medical QA Flow",
       url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/patient-medical-qa-flow-architecture.png",
       alt: "Patient Medical QA Flow Architecture"
-    },
-    {
-      title: "Cloud Architecture (3 Tier)",
-      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-assistant-development%20-architecture.png",
-      alt: "Medical QA Cloud Architecture"
     }
   ];
 
@@ -308,33 +298,18 @@ const MedqueryProject = () => {
             </TabsContent>
 
             <TabsContent value="system-design" className="space-y-8 mt-8">
-              {/* System Design Overview */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Layers className="w-5 h-5 mr-2" />
-                    System Architecture
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Cloud Architecture (3 Tier Architecture)</h4>
-                      <p className="text-gray-700 mb-4">
-                        This is based on the 3-tier architecture, a software application architecture separating an application into three layers, each with its specific function.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
               {/* Cloud Architecture Diagram */}
               <Card>
                 <CardHeader>
                   <CardTitle>Cloud Architecture (3 Tier)</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex justify-center">
+                  <div className="space-y-6">
+                    <p className="text-gray-700">
+                      This is based on the 3-tier architecture, a software application architecture separating an application into three layers, each with its specific function.
+                    </p>
+                  </div>
+                  <div className="flex justify-center mt-6">
                     <img 
                       src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-assistant-development%20-architecture.png"
                       alt="Medical QA Cloud Architecture"
