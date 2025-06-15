@@ -1,8 +1,10 @@
+
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle, Code, Layers, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const MedqueryProject = () => {
@@ -49,6 +51,46 @@ const MedqueryProject = () => {
     {
       story: "As a doctor, I want to view citations and references for the information provided so that I can validate its reliability.",
       dependency: "Requires that answers are already being generated, as citations are supplementary to the responses provided."
+    }
+  ];
+
+  const techStackItems = [
+    { category: "Programming Languages", items: ["TypeScript", "Python"] },
+    { category: "Frontend Framework", items: ["React + Vite + Shadcn"] },
+    { category: "Backend Framework", items: ["FastAPI + UV"] },
+    { category: "LLM Orchestration Tool", items: ["LangChain"] },
+    { category: "AI Agent Frameworks", items: ["LangGraph"] },
+    { category: "AI Model", items: ["Google Gemini 2.0"] },
+    { category: "Database", items: ["Postgres Database", "FHIR Server Database"] },
+    { category: "Cloud", items: ["Google Cloud Platform (GCP)"] },
+    { category: "Data Source", items: ["PubMed"] }
+  ];
+
+  const systemDesignImages = [
+    {
+      title: "Tech Stack",
+      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-chatbot-tech-stack.png",
+      alt: "Medical QA Tech Stack"
+    },
+    {
+      title: "High-Level Design",
+      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-high-level-architecture.png",
+      alt: "Medical QA High-Level Architecture"
+    },
+    {
+      title: "General Medical QA Flow",
+      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/general-medical-qa-flow-architecture.png",
+      alt: "General Medical QA Flow Architecture"
+    },
+    {
+      title: "Patient Medical QA Flow",
+      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/patient-medical-qa-flow-architecture.png",
+      alt: "Patient Medical QA Flow Architecture"
+    },
+    {
+      title: "Cloud Architecture (3 Tier)",
+      url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-assistant-development%20-architecture.png",
+      alt: "Medical QA Cloud Architecture"
     }
   ];
 
@@ -115,95 +157,208 @@ const MedqueryProject = () => {
             </CardContent>
           </Card>
 
-          {/* Introduction */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Introduction</CardTitle>
-            </CardHeader>
-            <CardContent className="prose prose-gray max-w-none">
-              <p className="text-gray-700 leading-relaxed">
-                Medquery is designed to help healthcare professionals access accurate, up-to-date medical information quickly and efficiently. By integrating patient data, an FHIR server, and trusted medical databases like PubMed, the system provides real-time answers to medical queries.
-              </p>
-              <p className="text-gray-700 leading-relaxed mt-4">
-                Doctors, nurses, and physician assistants can use the system to receive patient-specific, evidence-based guidance that supports informed decision-making. This tool streamlines workflows, reduces delays, and ensures better care by delivering the right information at the right time.
-              </p>
-            </CardContent>
-          </Card>
+          {/* Tabbed Content */}
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="overview" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="tech-stack" className="flex items-center gap-2">
+                <Code className="w-4 h-4" />
+                Tech Stack
+              </TabsTrigger>
+              <TabsTrigger value="system-design" className="flex items-center gap-2">
+                <Layers className="w-4 h-4" />
+                System Design
+              </TabsTrigger>
+            </TabsList>
 
-          {/* Problem Statement */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Problem Statement</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Fact:</h4>
-                  <p className="text-gray-700">
-                    Medical professionals often require accurate, up-to-date medical information to make informed decisions during patient care. Traditional methods like searching through textbooks, online databases, or looking through all of the patient's medical history are time-consuming and disrupt clinical workflows.
+            <TabsContent value="overview" className="space-y-8 mt-8">
+              {/* Introduction */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Introduction</CardTitle>
+                </CardHeader>
+                <CardContent className="prose prose-gray max-w-none">
+                  <p className="text-gray-700 leading-relaxed">
+                    Medquery is designed to help healthcare professionals access accurate, up-to-date medical information quickly and efficiently. By integrating patient data, an FHIR server, and trusted medical databases like PubMed, the system provides real-time answers to medical queries.
                   </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Challenge:</h4>
-                  <p className="text-gray-700">
-                    Accessing relevant, accurate, and patient-specific information quickly is difficult. Physicians need a way to query medical data efficiently and receive answers that are directly applicable to individual patient histories and their current medical status. The lack of real-time, integrated information can lead to delays in clinical decision-making and may affect patient outcomes.
+                  <p className="text-gray-700 leading-relaxed mt-4">
+                    Doctors, nurses, and physician assistants can use the system to receive patient-specific, evidence-based guidance that supports informed decision-making. This tool streamlines workflows, reduces delays, and ensures better care by delivering the right information at the right time.
                   </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Solution:</h4>
-                  <p className="text-gray-700">
-                    A system that integrates patient medical history and public medical databases, such as PubMed, to provide real-time Clinical Decision Support, allowing healthcare providers to query medical information and receive evidence-based, patient-specific responses. The system would help doctors make informed decisions by delivering tailored answers based on the patient's history, condition, and treatment plan, ensuring optimal care decisions and reducing unnecessary delays.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
 
-          {/* Target Users */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Users className="w-5 h-5 mr-2" />
-                Target Users
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {targetUsers.map((user, index) => (
-                  <div key={index} className="border-l-4 border-primary pl-4">
-                    <h4 className="font-semibold text-gray-900 mb-2">{user.title}</h4>
-                    <p className="text-sm text-primary font-medium mb-2">Primary Benefit:</p>
-                    <p className="text-gray-700 mb-3">{user.benefit}</p>
-                    <p className="text-sm text-primary font-medium mb-2">How They Benefit:</p>
-                    <p className="text-gray-700">{user.description}</p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* User Stories */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <CheckCircle className="w-5 h-5 mr-2" />
-                User Stories
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {userStories.map((item, index) => (
-                  <div key={index} className="bg-gray-50 p-4 rounded-lg">
-                    <p className="text-gray-900 font-medium mb-3">{item.story}</p>
-                    <div className="text-sm">
-                      <span className="text-primary font-medium">Dependency: </span>
-                      <span className="text-gray-600">{item.dependency}</span>
+              {/* Problem Statement */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Problem Statement</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Fact:</h4>
+                      <p className="text-gray-700">
+                        Medical professionals often require accurate, up-to-date medical information to make informed decisions during patient care. Traditional methods like searching through textbooks, online databases, or looking through all of the patient's medical history are time-consuming and disrupt clinical workflows.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Challenge:</h4>
+                      <p className="text-gray-700">
+                        Accessing relevant, accurate, and patient-specific information quickly is difficult. Physicians need a way to query medical data efficiently and receive answers that are directly applicable to individual patient histories and their current medical status. The lack of real-time, integrated information can lead to delays in clinical decision-making and may affect patient outcomes.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Solution:</h4>
+                      <p className="text-gray-700">
+                        A system that integrates patient medical history and public medical databases, such as PubMed, to provide real-time Clinical Decision Support, allowing healthcare providers to query medical information and receive evidence-based, patient-specific responses. The system would help doctors make informed decisions by delivering tailored answers based on the patient's history, condition, and treatment plan, ensuring optimal care decisions and reducing unnecessary delays.
+                      </p>
                     </div>
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Target Users */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Users className="w-5 h-5 mr-2" />
+                    Target Users
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {targetUsers.map((user, index) => (
+                      <div key={index} className="border-l-4 border-primary pl-4">
+                        <h4 className="font-semibold text-gray-900 mb-2">{user.title}</h4>
+                        <p className="text-sm text-primary font-medium mb-2">Primary Benefit:</p>
+                        <p className="text-gray-700 mb-3">{user.benefit}</p>
+                        <p className="text-sm text-primary font-medium mb-2">How They Benefit:</p>
+                        <p className="text-gray-700">{user.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* User Stories */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <CheckCircle className="w-5 h-5 mr-2" />
+                    User Stories
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {userStories.map((item, index) => (
+                      <div key={index} className="bg-gray-50 p-4 rounded-lg">
+                        <p className="text-gray-900 font-medium mb-3">{item.story}</p>
+                        <div className="text-sm">
+                          <span className="text-primary font-medium">Dependency: </span>
+                          <span className="text-gray-600">{item.dependency}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="tech-stack" className="space-y-8 mt-8">
+              {/* Tech Stack Overview */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Code className="w-5 h-5 mr-2" />
+                    Technology Stack
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {techStackItems.map((item, index) => (
+                      <div key={index} className="border-l-4 border-primary pl-4">
+                        <h4 className="font-semibold text-gray-900 mb-2">{item.category}</h4>
+                        <div className="space-y-1">
+                          {item.items.map((tech, techIndex) => (
+                            <p key={techIndex} className="text-gray-700 text-sm">{tech}</p>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Tech Stack Diagram */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tech Stack Diagram</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-center">
+                    <img 
+                      src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/medical-qa-chatbot-tech-stack.png"
+                      alt="Medical QA Tech Stack"
+                      className="max-w-full h-auto rounded-lg shadow-lg"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="system-design" className="space-y-8 mt-8">
+              {/* System Design Overview */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Layers className="w-5 h-5 mr-2" />
+                    System Architecture
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Cloud Architecture (3 Tier Architecture)</h4>
+                      <p className="text-gray-700 mb-4">
+                        This is based on the 3-tier architecture, a software application architecture separating an application into three layers, each with its specific function.
+                      </p>
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <h5 className="font-medium text-blue-900 mb-2 flex items-center">
+                          <Zap className="w-4 h-4 mr-2" />
+                          Benefits:
+                        </h5>
+                        <p className="text-blue-800 text-sm">
+                          It is simple and does not need extra setup and overhead
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Architecture Diagrams */}
+              <div className="grid grid-cols-1 gap-8">
+                {systemDesignImages.map((image, index) => (
+                  <Card key={index}>
+                    <CardHeader>
+                      <CardTitle className="text-lg">{image.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex justify-center">
+                        <img 
+                          src={image.url}
+                          alt={image.alt}
+                          className="max-w-full h-auto rounded-lg shadow-lg"
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </CardContent>
-          </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
