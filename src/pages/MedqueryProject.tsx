@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle, Code, Layers, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
+import { VoiceWidget } from "@/components/VoiceWidget";
 
 const MedqueryProject = () => {
   useEffect(() => {
@@ -342,6 +344,9 @@ const MedqueryProject = () => {
           </Tabs>
         </div>
       </div>
+
+      {/* Voice Widget */}
+      <VoiceWidget />
     </div>
   );
 };
