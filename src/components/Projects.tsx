@@ -19,7 +19,7 @@ export const Projects = () => {
       ],
       github: "#",
       demo: "#",
-      learnMoreUrl: "https://drive.google.com/file/d/1lH2KUjMgCjt7rSZhMeeww99G7Oj2qEy2/view?usp=sharing"
+      learnMoreUrl: "https://github.com/omargalal20/real-time-single-lead-ecg-arrhythmia-classifier"
     },
     {
       title: "Medical Q&A Assistant",
@@ -49,7 +49,8 @@ export const Projects = () => {
         "Neo4j graph database integration"
       ],
       github: "#",
-      demo: "#"
+      demo: "#",
+      learnMoreUrl: "https://github.com/omargalal20/Supply-Chain-Data-Analysis"
     }
   ];
 
