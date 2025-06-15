@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Github, ArrowRight } from "lucide-react";
+import { Github, ArrowRight, ExternalLink } from "lucide-react";
 
 export const Projects = () => {
   const projects = [
@@ -32,7 +32,8 @@ export const Projects = () => {
         "Patient-specific recommendations"
       ],
       github: "#",
-      demo: "#"
+      demo: "#",
+      url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/"
     },
     {
       title: "Supply Chain Data Pipeline",
@@ -110,12 +111,21 @@ export const Projects = () => {
                         Code
                       </a>
                     </Button>
-                    <Button size="sm" asChild>
-                      <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                        <ArrowRight className="w-4 h-4 mr-2" />
-                        Learn More
-                      </a>
-                    </Button>
+                    {project.url ? (
+                      <Button size="sm" asChild>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Visit App
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button size="sm" asChild>
+                        <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Learn More
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>

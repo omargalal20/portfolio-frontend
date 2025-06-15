@@ -59,7 +59,7 @@ export const Skills = () => {
                   {category.skills.map((skill, skillIndex) => (
                     <Badge 
                       key={skillIndex} 
-                      className={`${category.color} hover:scale-105 transition-transform duration-200`}
+                      className={`${category.color} hover:scale-105 hover:shadow-sm transition-all duration-200`}
                     >
                       {skill}
                     </Badge>
