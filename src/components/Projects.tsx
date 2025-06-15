@@ -19,7 +19,8 @@ export const Projects = () => {
         "Deep learning model optimization"
       ],
       github: "#",
-      demo: "#"
+      demo: "#",
+      learnMoreUrl: "https://drive.google.com/file/d/1lH2KUjMgCjt7rSZhMeeww99G7Oj2qEy2/view?usp=sharing"
     },
     {
       title: "Medical Q&A Assistant",
@@ -128,14 +129,14 @@ export const Projects = () => {
                           Learn More
                         </Link>
                       </Button>
-                    ) : (
+                    ) : project.learnMoreUrl ? (
                       <Button variant="outline" size="sm" asChild>
-                        <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                        <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
                           <ArrowRight className="w-4 h-4 mr-2" />
                           Learn More
                         </a>
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </CardContent>

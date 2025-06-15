@@ -1,7 +1,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Book } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Book, ExternalLink } from "lucide-react";
 
 export const Education = () => {
   const education = [
@@ -35,15 +36,18 @@ export const Education = () => {
   const certifications = [
     {
       name: "AWS Certified Cloud Practitioner",
-      issuer: "Amazon Web Services"
+      issuer: "Amazon Web Services",
+      link: "https://www.credly.com/badges/8a46943c-a18e-47b4-b16b-73225d058051"
     },
     {
       name: "Machine Learning Specialization",
-      issuer: "Deeplearning.AI"
+      issuer: "Deeplearning.AI",
+      link: "https://coursera.org/share/ded9e63686e948fe80ad5c042f511231"
     },
     {
       name: "LangChain - Develop LLM powered applications",
-      issuer: "LangChain"
+      issuer: "LangChain",
+      link: "https://www.udemy.com/certificate/UC-1f1fbde5-5aec-4dbe-ad05-365848f0f2ef/"
     }
   ];
 
@@ -102,12 +106,22 @@ export const Education = () => {
               {certifications.map((cert, index) => (
                 <Card key={index} className="hover:shadow-lg transition-shadow duration-300">
                   <CardContent className="p-6">
-                    <h4 className="font-semibold text-gray-900 mb-2">
-                      {cert.name}
-                    </h4>
-                    <p className="text-gray-600">
-                      {cert.issuer}
-                    </p>
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900 mb-2">
+                          {cert.name}
+                        </h4>
+                        <p className="text-gray-600">
+                          {cert.issuer}
+                        </p>
+                      </div>
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={cert.link} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          View
+                        </a>
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
