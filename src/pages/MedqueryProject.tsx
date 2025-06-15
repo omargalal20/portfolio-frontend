@@ -1,4 +1,4 @@
-
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,10 @@ import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle } from "luc
 import { Link } from "react-router-dom";
 
 const MedqueryProject = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const technologies = ["React", "FastAPI", "LangChain", "LangGraph", "FHIR", "Gemini", "GCP", "Terraform"];
   
   const targetUsers = [
