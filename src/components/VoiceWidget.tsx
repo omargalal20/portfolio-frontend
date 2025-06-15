@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mic, MicOff, Volume2, VolumeX, MessageCircle, X } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, MessageCircle, X, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type ConversationState = 'idle' | 'listening' | 'processing' | 'speaking';
@@ -135,6 +135,12 @@ export const VoiceWidget = () => {
     }, speakingTime);
   };
 
+  const handleSendMessage = () => {
+    if (currentUserInput.trim()) {
+      handleSimulatedResponse();
+    }
+  };
+
   const clearConversation = () => {
     setMessages([]);
     setConversationState('idle');
@@ -233,18 +239,27 @@ export const VoiceWidget = () => {
 
           {/* Demo Input (for testing) */}
           <div className="p-4 border-t border-b bg-gray-50">
-            <input
-              type="text"
-              placeholder="Type a question for demo..."
-              value={currentUserInput}
-              onChange={(e) => setCurrentUserInput(e.target.value)}
-              className="w-full p-2 text-sm border rounded"
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && currentUserInput.trim()) {
-                  handleSimulatedResponse();
-                }
-              }}
-            />
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                placeholder="Type a question for demo..."
+                value={currentUserInput}
+                onChange={(e) => setCurrentUserInput(e.target.value)}
+                className="flex-1 p-2 text-sm border rounded"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSendMessage();
+                  }
+                }}
+              />
+              <Button
+                onClick={handleSendMessage}
+                disabled={!currentUserInput.trim() || conversationState !== 'idle'}
+                size="sm"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
 
           {/* Controls */}
