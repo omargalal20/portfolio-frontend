@@ -23,7 +23,7 @@ export const Navigation = () => {
             <img 
               src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects//portfolio-icon.png" 
               alt="Portfolio Icon" 
-              className="h-10 w-10 rounded-full"
+              className="h-14 w-14 rounded-full"
             />
             <div className="text-2xl font-bold text-primary">
               Omar Elhanafy
