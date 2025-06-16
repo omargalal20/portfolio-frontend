@@ -30,7 +30,7 @@ export const Projects = () => {
       highlights: [
         "Real-time medical insights",
         "FHIR standard integration",
-        "50% faster deployment with Terraform",
+        "Event Based WebSockets",
         "Patient-specific recommendations"
       ],
       github: "https://github.com/omargalal20/medical-assistant-chatbot",
@@ -95,16 +95,11 @@ export const Projects = () => {
                   </div>
                   
                   <div className="flex flex-wrap gap-1">
-                    {project.technologies.slice(0, 4).map((tech, techIndex) => (
+                    {project.technologies.map((tech, techIndex) => (
                       <Badge key={techIndex} variant="secondary" className="text-xs">
                         {tech}
                       </Badge>
                     ))}
-                    {project.technologies.length > 4 && (
-                      <Badge variant="secondary" className="text-xs">
-                        +{project.technologies.length - 4} more
-                      </Badge>
-                    )}
                   </div>
 
                   <div className="flex flex-wrap gap-3 pt-4">
