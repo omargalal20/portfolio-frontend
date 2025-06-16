@@ -16,22 +16,22 @@ export const Skills = () => {
     },
     {
       title: "AI/ML Technologies",
-      skills: ["Machine Learning", "Deep Learning", "LangChain", "LangGraph", "OpenAI", "Neural Networks", "Model Training"],
+      skills: ["Machine Learning", "Deep Learning", "LangChain", "LangGraph", "LangSmith", "OpenAI", "Prompt Engineering", "Neural Networks", "Model Training"],
       color: "bg-purple-100 text-purple-800"
     },
     {
       title: "Backend Frameworks",
-      skills: ["Spring Boot", "FastAPI", "Node.js", "Microservices", "RESTful APIs"],
+      skills: ["Spring Boot", "FastAPI", "Express.js", "Nest.js", "Node.js", "Microservices", "RESTful APIs", "WebSockets"],
       color: "bg-orange-100 text-orange-800"
     },
     {
       title: "Databases",
-      skills: ["PostgreSQL", "MySQL", "MongoDB", "Neo4j", "Firebase"],
+      skills: ["PostgreSQL", "MySQL", "MongoDB", "Neo4j", "Firebase", "Supabase", "SQLite"],
       color: "bg-teal-100 text-teal-800"
     },
     {
       title: "Frontend Technologies",
-      skills: ["React", "Redux", "HTML/CSS", "Responsive Design"],
+      skills: ["React", "Redux", "HTML/CSS", "Axios", "React Router"],
       color: "bg-pink-100 text-pink-800"
     }
   ];
