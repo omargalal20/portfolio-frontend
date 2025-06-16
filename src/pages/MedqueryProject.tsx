@@ -1,10 +1,9 @@
-
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle, Code, Layers, Zap } from "lucide-react";
+import { ArrowLeft, ExternalLink, Github, Users, Target, CheckCircle, Code, Layers, Zap, Settings, BarChart3, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 import { VoiceWidget } from "@/components/VoiceWidget";
 
@@ -53,6 +52,29 @@ const MedqueryProject = () => {
       story: "As a doctor, I want to view citations and references for the information provided so that I can validate its reliability.",
       dependency: "Requires that answers are already being generated, as citations are supplementary to the responses provided."
     }
+  ];
+
+  const functionalRequirements = [
+    "The system provides clear, concise answers in an easy-to-navigate format.",
+    "The system should fetch patient data securely.",
+    "The system should fetch up-to-date medical information and guidelines from trusted sources such as PubMed."
+  ];
+
+  const nonFunctionalRequirements = [
+    "The system should be able to respond with an answer in a short amount of time.",
+    "The system must handle concurrent users without performance degradation.",
+    "The system must ensure data encryption in transit and at rest.",
+    "The system must comply with HIPAA/GDPR regulations.",
+    "User-friendly design adhering to standard usability principles for healthcare applications."
+  ];
+
+  const kpis = [
+    "Number of accurate evidence-based responses.",
+    "Number of relevant, accurate papers retrieved for the patient.",
+    "Number of medical responses utilized by doctors in treatment plans.",
+    "Average retrieval time of evidence-based responses (target < 2 seconds).",
+    "User satisfaction score from feedback surveys.",
+    "Clarified Metric: Average number of evidence-based responses retrieved per query."
   ];
 
   const techStackItems = [
@@ -253,6 +275,66 @@ const MedqueryProject = () => {
                       </div>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Functional Requirements */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Settings className="w-5 h-5 mr-2" />
+                    Functional Requirements
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {functionalRequirements.map((requirement, index) => (
+                      <li key={index} className="flex items-start">
+                        <span className="text-primary mr-3 mt-0.5">•</span>
+                        <span className="text-gray-700">{requirement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              {/* Non-Functional Requirements */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Shield className="w-5 h-5 mr-2" />
+                    Non-Functional Requirements
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {nonFunctionalRequirements.map((requirement, index) => (
+                      <li key={index} className="flex items-start">
+                        <span className="text-primary mr-3 mt-0.5">•</span>
+                        <span className="text-gray-700">{requirement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              {/* KPIs/Metrics */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    KPIs/Metrics
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {kpis.map((kpi, index) => (
+                      <li key={index} className="flex items-start">
+                        <span className="text-primary mr-3 mt-0.5">•</span>
+                        <span className="text-gray-700">{kpi}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </CardContent>
               </Card>
             </TabsContent>
