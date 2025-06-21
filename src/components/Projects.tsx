@@ -18,7 +18,6 @@ export const Projects = () => {
         "Wearable device integration",
         "Deep learning model optimization"
       ],
-      github: "https://github.com/omargalal20/real-time-single-lead-ecg-arrhythmia-classifier",
       demo: "#",
       learnMoreUrl: "https://drive.google.com/file/d/1lH2KUjMgCjt7rSZhMeeww99G7Oj2qEy2/view?usp=drive_link"
     },
@@ -35,7 +34,7 @@ export const Projects = () => {
       ],
       github: "https://github.com/omargalal20/medical-assistant-chatbot",
       demo: "#",
-      url: "https://medical-qa-assistant-dev-frontend-355605955113.us-west1.run.app/",
+      url: "https://medquery-medical-qa-assistant-bsbdkv5n5a-uw.a.run.app/",
       learnMoreRoute: "/projects/medquery"
     },
     {
@@ -93,7 +92,7 @@ export const Projects = () => {
                       ))}
                     </ul>
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-1">
                     {project.technologies.map((tech, techIndex) => (
                       <Badge key={techIndex} variant="secondary" className="text-xs">
@@ -103,12 +102,14 @@ export const Projects = () => {
                   </div>
 
                   <div className="flex flex-wrap gap-3 pt-4">
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={project.github} target="_blank" rel="noopener noreferrer">
-                        <Github className="w-4 h-4 mr-2" />
-                        Code
-                      </a>
-                    </Button>
+                    {project.github && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.github} target="_blank" rel="noopener noreferrer">
+                          <Github className="w-4 h-4 mr-2" />
+                          Code
+                        </a>
+                      </Button>
+                    )}
                     {project.url && (
                       <Button size="sm" asChild>
                         <a href={project.url} target="_blank" rel="noopener noreferrer">
