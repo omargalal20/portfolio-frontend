@@ -20,7 +20,7 @@ const Index = () => {
       <Projects />
       <Education />
       <Contact />
-      <VoiceWidget />
+      {/* <VoiceWidget /> */}
     </div>
   );
 };
