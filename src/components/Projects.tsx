@@ -22,7 +22,7 @@ export const Projects = () => {
       learnMoreUrl: "https://drive.google.com/file/d/1lH2KUjMgCjt7rSZhMeeww99G7Oj2qEy2/view?usp=drive_link"
     },
     {
-      title: "Medical Q&A Assistant",
+      title: "Medquery",
       description: "Healthcare-focused Q&A system providing real-time medical insights to healthcare professionals using advanced AI and FHIR standards.",
       type: "Featured Project",
       technologies: ["React", "FastAPI", "LangChain", "LangGraph", "FHIR", "Gemini", "GCP", "Terraform"],
