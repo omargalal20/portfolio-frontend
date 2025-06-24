@@ -79,12 +79,12 @@ const MedqueryProject = () => {
 
   const techStackItems = [
     { category: "Programming Languages", items: ["TypeScript", "Python"] },
-    { category: "Frontend Framework", items: ["React + Vite + Shadcn"] },
-    { category: "Backend Framework", items: ["FastAPI + UV"] },
+    { category: "Frontend Frameworks", items: ["React + Vite + Shadcn"] },
+    { category: "Backend Frameworks", items: ["FastAPI + UV"] },
     { category: "LLM Orchestration Tool", items: ["LangChain"] },
-    { category: "AI Agent Frameworks", items: ["LangGraph"] },
+    { category: "AI Agent Framework", items: ["LangGraph"] },
     { category: "AI Model", items: ["Google Gemini 2.0"] },
-    { category: "Database", items: ["Postgres Database", "FHIR Server Database"] },
+    { category: "Database", items: ["Postgres Database", "FHIR Store"] },
     { category: "Cloud", items: ["Google Cloud Platform (GCP)"] },
     { category: "Data Source", items: ["PubMed"] }
   ];
