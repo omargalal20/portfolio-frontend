@@ -6,12 +6,12 @@ import { Book, ExternalLink } from "lucide-react";
 
 export const Education = () => {
   const education = [
-    {
-      institution: "California State University, Long Beach",
-      degree: "Master of Science in Computer Science",
-      period: "Part-time, Expected July 2027",
-      type: "Graduate Degree"
-    },
+    // {
+    //   institution: "California State University, Long Beach",
+    //   degree: "Master of Science in Computer Science",
+    //   period: "Part-time, Expected July 2027",
+    //   type: "Graduate Degree"
+    // },
     {
       institution: "German University in Cairo",
       degree: "Bachelor of Science in Computer Science and Engineering",
