@@ -428,7 +428,7 @@ const MedqueryProject = () => {
       </div>
 
       {/* Voice Widget */}
-      {/* <VoiceWidget /> */}
+      <VoiceWidget />
     </div>
   );
 };
