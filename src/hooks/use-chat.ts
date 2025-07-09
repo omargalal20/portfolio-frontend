@@ -45,6 +45,8 @@ export const useChat = (
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const dataChannelRef = useRef<RTCDataChannel | null>(null);
   const webrtcIdRef = useRef<string>('');
+  const pendingIceCandidatesRef = useRef<RTCIceCandidate[]>([]);
+  const remoteDescriptionSetRef = useRef<boolean>(false);
 
   // Check microphone permission on mount
   useEffect(() => {
@@ -81,9 +83,21 @@ export const useChat = (
   };
 
   const setupWebRTC = useCallback(async (): Promise<void> => {
+    let connectionTimeout: NodeJS.Timeout;
+    
     try {
       setConversationState('connecting');
       setError(null);
+      
+      // Add timeout for connection setup
+      connectionTimeout = setTimeout(() => {
+        if (conversationState === 'connecting') {
+          console.error('WebRTC connection timeout');
+          setError('Connection timeout - please try again');
+          setConversationState('error');
+          disconnect();
+        }
+      }, 30000); // 30 second timeout
 
       // Create peer connection
       const pc = new RTCPeerConnection();
@@ -113,6 +127,7 @@ export const useChat = (
 
       dataChannel.onopen = () => {
         console.log('Data channel opened');
+        clearTimeout(connectionTimeout);
         setIsConnected(true);
         setConversationState('idle');
       };
@@ -136,7 +151,16 @@ export const useChat = (
       // Handle ICE candidates
       pc.onicecandidate = async ({ candidate }) => {
         if (candidate) {
-          console.debug("Sending ICE candidate", candidate);
+          console.debug("ICE candidate generated", candidate);
+          
+          // If remote description is not set yet, buffer the candidate
+          if (!remoteDescriptionSetRef.current) {
+            console.debug("Buffering ICE candidate - remote description not set yet");
+            pendingIceCandidatesRef.current.push(candidate);
+            return;
+          }
+          
+          // Send the candidate to the backend
           try {
             await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
               method: 'POST',
@@ -157,6 +181,7 @@ export const useChat = (
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
+      console.log('Sending WebRTC offer to backend...');
       const response = await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -176,10 +201,39 @@ export const useChat = (
       }
 
       const serverResponse = await response.json();
+      console.log('Received server response, setting remote description...');
       await pc.setRemoteDescription(serverResponse);
+      
+      // Mark that remote description is set
+      remoteDescriptionSetRef.current = true;
+      console.log('Remote description set, ICE candidates can now be sent');
+      
+      // Send any buffered ICE candidates
+      console.debug(`Sending ${pendingIceCandidatesRef.current.length} buffered ICE candidates`);
+      for (const candidate of pendingIceCandidatesRef.current) {
+        try {
+          await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              candidate: candidate.toJSON(),
+              webrtc_id: webrtcIdRef.current,
+              type: "ice-candidate",
+            })
+          });
+          console.debug('Successfully sent buffered ICE candidate');
+        } catch (error) {
+          console.error('Error sending buffered ICE candidate:', error);
+        }
+      }
+      
+      // Clear the buffer
+      pendingIceCandidatesRef.current = [];
+      console.log('WebRTC connection setup completed successfully');
 
     } catch (error) {
       console.error('WebRTC setup error:', error);
+      clearTimeout(connectionTimeout);
       setError(error instanceof Error ? error.message : 'Failed to establish connection');
       setConversationState('error');
       disconnect();
@@ -319,6 +373,10 @@ export const useChat = (
     if (audioElementRef?.current) {
       audioElementRef.current.srcObject = null;
     }
+    
+    // Reset ICE candidate state
+    pendingIceCandidatesRef.current = [];
+    remoteDescriptionSetRef.current = false;
     
     setIsConnected(false);
     setConversationState('idle');

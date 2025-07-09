@@ -1,73 +1,183 @@
-# Welcome to your Lovable project
+# Omar's Portfolio Frontend
 
-## Project info
+A modern, interactive portfolio website built with React and TypeScript, featuring a voice-powered AI assistant that demonstrates real-time WebRTC communication.
 
-**URL**: https://lovable.dev/projects/b3b87610-1f4e-4efd-bedd-0c5b0082fb5e
+## 🎯 Project Overview
 
-## How can I edit this code?
+This portfolio showcases my experience, projects, and technical skills while providing visitors with an innovative way to interact through voice chat. The voice widget uses WebRTC technology to enable real-time audio communication with an AI assistant, demonstrating advanced frontend capabilities.
 
-There are several ways of editing your application.
+## 🚀 Key Features
 
-**Use Lovable**
+### Voice-Powered AI Assistant
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b3b87610-1f4e-4efd-bedd-0c5b0082fb5e) and start prompting.
+- **Real-time Voice Communication**: Built with WebRTC for low-latency audio streaming
+- **Push-to-Talk Interface**: Intuitive microphone controls for seamless interaction
+- **Live Audio Processing**: Streams audio directly to the backend for AI processing
+- **Responsive Design**: Works across all devices with proper mobile support
 
-Changes made via Lovable will be committed automatically to this repo.
+### Portfolio Sections
 
-**Use your preferred IDE**
+- **Hero Section**: Introduction and call-to-action
+- **About**: Personal background and expertise
+- **Experience**: Professional work history
+- **Projects**: Showcase of technical projects
+- **Skills**: Technical competencies and tools
+- **Education**: Academic background
+- **Contact**: Professional contact information
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🛠️ Technology Stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Frontend**: React 18, TypeScript, Vite
+- **UI Framework**: shadcn/ui components
+- **Styling**: Tailwind CSS
+- **WebRTC**: Custom implementation for real-time audio
+- **Deployment**: Vercel (Frontend), EC2 + Cloudflared (Backend)
 
-Follow these steps:
+## 🎤 Voice Widget Architecture
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
+The voice widget implements a sophisticated WebRTC connection system:
+
+### WebRTC Flow
+
+1. **Connection Setup**: Establishes peer-to-peer connection with backend
+2. **Audio Streaming**: Captures microphone input and streams to server
+3. **Real-time Processing**: Backend processes audio and returns AI responses
+4. **Bidirectional Communication**: Both audio and text data channels
+
+### Technical Implementation
+
+- **ICE Candidate Management**: Proper buffering and timing for connection establishment
+- **Data Channels**: Text-based messaging for UI updates
+- **Audio Tracks**: Real-time audio streaming for voice interaction
+- **Error Handling**: Comprehensive error management and timeout protection
+
+## 🔧 Recent Technical Challenge & Solution
+
+### Issue: WebRTC Connection Failures
+
+During deployment, we encountered a critical WebRTC connection issue where the frontend was sending ICE candidates to the backend before the backend had processed the SDP offer, resulting in "unknown connection" errors.
+
+#### Root Cause
+
+The problem was in the ICE candidate handling sequence:
+
+- ICE candidates were generated and sent immediately
+- Backend hadn't processed the SDP offer yet
+- FastRTC couldn't associate candidates with the correct connection
+- Connection establishment failed
+
+#### Solution Implemented
+
+1. **ICE Candidate Buffering**: Candidates are now buffered until `setRemoteDescription()` is called
+2. **Proper Timing Control**: Added state tracking to ensure correct sequence
+3. **Enhanced Error Handling**: 30-second timeout and detailed error messages
+4. **Improved Logging**: Comprehensive console logging for debugging
+
+#### Code Changes
+
+```typescript
+// Before: Immediate ICE candidate sending
+pc.onicecandidate = async ({ candidate }) => {
+  if (candidate) {
+    // Send immediately - caused "unknown connection" errors
+    await sendIceCandidate(candidate);
+  }
+};
+
+// After: Buffered ICE candidate sending
+pc.onicecandidate = async ({ candidate }) => {
+  if (candidate) {
+    if (!remoteDescriptionSetRef.current) {
+      // Buffer until remote description is set
+      pendingIceCandidatesRef.current.push(candidate);
+      return;
+    }
+    // Send only after proper setup
+    await sendIceCandidate(candidate);
+  }
+};
+```
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Microphone access for voice features
+
+### Installation
+
+```bash
+# Clone the repository
 git clone <YOUR_GIT_URL>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Navigate to project directory
+cd portfolio-frontend
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Install dependencies
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Environment Setup
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Create a `.env` file with your backend URL:
 
-**Use GitHub Codespaces**
+```env
+VITE_API_BASE_URL=https://your-cloudflared-domain.com
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 🎯 Usage
 
-## What technologies are used for this project?
+1. **Voice Chat**: Click the message circle icon to open the voice widget
+2. **Push-to-Talk**: Hold the microphone button to speak
+3. **Real-time Interaction**: Experience AI responses through voice and text
+4. **Portfolio Navigation**: Explore different sections using the navigation menu
 
-This project is built with:
+## 🚀 Deployment
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Frontend (Vercel)
 
-## How can I deploy this project?
+- Automatic deployment from GitHub
+- Optimized for performance and SEO
+- Global CDN for fast loading
 
-Simply open [Lovable](https://lovable.dev/projects/b3b87610-1f4e-4efd-bedd-0c5b0082fb5e) and click on Share -> Publish.
+### Backend (EC2 + Cloudflared)
 
-## Can I connect a custom domain to my Lovable project?
+- FastRTC server for WebRTC handling
+- Cloudflared tunnel for secure access
+- Real-time audio processing capabilities
 
-Yes, you can!
+## 🔧 Development
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### Available Scripts
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+
+### Project Structure
+
+```bash
+src/
+├── components/          # React components
+│   ├── ui/            # shadcn/ui components
+│   └── VoiceWidget.tsx # Voice chat interface
+├── hooks/              # Custom React hooks
+│   └── use-chat.ts    # WebRTC chat logic
+├── config/             # Configuration files
+│   └── backend.ts     # Backend API config
+└── pages/              # Page components
+```
+
+## 🤝 Contributing
+
+This is a personal portfolio project, but feedback and suggestions are welcome!
+
+## 📄 License
+
+This project is for personal use and portfolio demonstration.
+
+---
