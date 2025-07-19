@@ -72,87 +72,176 @@ export const Projects = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
+        <div className="space-y-8">
+          {/* First row - Featured Medquery project */}
+          {projects.filter(project => project.title === "Medquery").map((project, index) => (
             <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-              <CardHeader>
-                <div className="flex justify-between items-start mb-2">
-                  <Badge variant="outline" className="text-xs">
-                    {project.type}
-                  </Badge>
-                </div>
-                <CardTitle className="text-xl text-gray-900 mb-2">
-                  {project.title}
-                </CardTitle>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  {project.description}
-                </p>
-                {(project as any).images && (
-                  <ProjectImageCarousel 
-                    images={(project as any).images} 
-                    projectTitle={project.title} 
-                  />
-                )}
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-semibold text-sm text-gray-900 mb-2">Key Highlights:</h4>
-                    <ul className="space-y-1">
-                      {project.highlights.map((highlight, highlightIndex) => (
-                        <li key={highlightIndex} className="flex items-start text-sm">
-                          <span className="text-primary mr-2 mt-0.5">•</span>
-                          <span className="text-gray-700">{highlight}</span>
-                        </li>
+              <div className="grid lg:grid-cols-2 gap-6">
+                <CardHeader className="lg:order-1">
+                  <div className="flex justify-between items-start mb-2">
+                    <Badge variant="outline" className="text-xs">
+                      {project.type}
+                    </Badge>
+                  </div>
+                  <CardTitle className="text-2xl text-gray-900 mb-3">
+                    {project.title}
+                  </CardTitle>
+                  <p className="text-gray-600 leading-relaxed mb-4">
+                    {project.description}
+                  </p>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Key Highlights:</h4>
+                      <ul className="space-y-1">
+                        {project.highlights.map((highlight, highlightIndex) => (
+                          <li key={highlightIndex} className="flex items-start">
+                            <span className="text-primary mr-2 mt-0.5">•</span>
+                            <span className="text-gray-700">{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {project.technologies.map((tech, techIndex) => (
+                        <Badge key={techIndex} variant="secondary" className="text-xs">
+                          {tech}
+                        </Badge>
                       ))}
-                    </ul>
-                  </div>
+                    </div>
 
-                  <div className="flex flex-wrap gap-1">
-                    {project.technologies.map((tech, techIndex) => (
-                      <Badge key={techIndex} variant="secondary" className="text-xs">
-                        {tech}
-                      </Badge>
-                    ))}
+                    <div className="flex flex-wrap gap-3 pt-4">
+                      {project.github && (
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={project.github} target="_blank" rel="noopener noreferrer">
+                            <Github className="w-4 h-4 mr-2" />
+                            Code
+                          </a>
+                        </Button>
+                      )}
+                      {project.url && (
+                        <Button size="sm" asChild>
+                          <a href={project.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="w-4 h-4 mr-2" />
+                            Visit App
+                          </a>
+                        </Button>
+                      )}
+                      {project.learnMoreRoute ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to={project.learnMoreRoute}>
+                            <ArrowRight className="w-4 h-4 mr-2" />
+                            Learn More
+                          </Link>
+                        </Button>
+                      ) : project.learnMoreUrl ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
+                            <ArrowRight className="w-4 h-4 mr-2" />
+                            {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
-
-                  <div className="flex flex-wrap gap-3 pt-4">
-                    {project.github && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={project.github} target="_blank" rel="noopener noreferrer">
-                          <Github className="w-4 h-4 mr-2" />
-                          Code
-                        </a>
-                      </Button>
-                    )}
-                    {project.url && (
-                      <Button size="sm" asChild>
-                        <a href={project.url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Visit App
-                        </a>
-                      </Button>
-                    )}
-                    {project.learnMoreRoute ? (
-                      <Button variant="outline" size="sm" asChild>
-                        <Link to={project.learnMoreRoute}>
-                          <ArrowRight className="w-4 h-4 mr-2" />
-                          Learn More
-                        </Link>
-                      </Button>
-                    ) : project.learnMoreUrl ? (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
-                          <ArrowRight className="w-4 h-4 mr-2" />
-                          {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
-                        </a>
-                      </Button>
-                    ) : null}
-                  </div>
+                </CardHeader>
+                
+                <div className="lg:order-2 p-6">
+                  {(project as any).images && (
+                    <ProjectImageCarousel 
+                      images={(project as any).images} 
+                      projectTitle={project.title} 
+                    />
+                  )}
                 </div>
-              </CardContent>
+              </div>
             </Card>
           ))}
+
+          {/* Second row - Other projects */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {projects.filter(project => project.title !== "Medquery").map((project, index) => (
+              <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                <CardHeader>
+                  <div className="flex justify-between items-start mb-2">
+                    <Badge variant="outline" className="text-xs">
+                      {project.type}
+                    </Badge>
+                  </div>
+                  <CardTitle className="text-xl text-gray-900 mb-2">
+                    {project.title}
+                  </CardTitle>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    {project.description}
+                  </p>
+                  {(project as any).images && (
+                    <ProjectImageCarousel 
+                      images={(project as any).images} 
+                      projectTitle={project.title} 
+                    />
+                  )}
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-semibold text-sm text-gray-900 mb-2">Key Highlights:</h4>
+                      <ul className="space-y-1">
+                        {project.highlights.map((highlight, highlightIndex) => (
+                          <li key={highlightIndex} className="flex items-start text-sm">
+                            <span className="text-primary mr-2 mt-0.5">•</span>
+                            <span className="text-gray-700">{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {project.technologies.map((tech, techIndex) => (
+                        <Badge key={techIndex} variant="secondary" className="text-xs">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-3 pt-4">
+                      {project.github && (
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={project.github} target="_blank" rel="noopener noreferrer">
+                            <Github className="w-4 h-4 mr-2" />
+                            Code
+                          </a>
+                        </Button>
+                      )}
+                      {project.url && (
+                        <Button size="sm" asChild>
+                          <a href={project.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="w-4 h-4 mr-2" />
+                            Visit App
+                          </a>
+                        </Button>
+                      )}
+                      {project.learnMoreRoute ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to={project.learnMoreRoute}>
+                            <ArrowRight className="w-4 h-4 mr-2" />
+                            Learn More
+                          </Link>
+                        </Button>
+                      ) : project.learnMoreUrl ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
+                            <ArrowRight className="w-4 h-4 mr-2" />
+                            {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
     </section>
