@@ -76,20 +76,30 @@ export const Projects = () => {
           {/* First row - Featured Medquery project */}
           {projects.filter(project => project.title === "Medquery").map((project, index) => (
             <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-              <div className="grid lg:grid-cols-2 gap-6">
-                <CardHeader className="lg:order-1">
-                  <div className="flex justify-between items-start mb-2">
-                    <Badge variant="outline" className="text-xs">
-                      {project.type}
-                    </Badge>
+              <CardHeader>
+                <div className="flex justify-between items-start mb-2">
+                  <Badge variant="outline" className="text-xs">
+                    {project.type}
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl text-gray-900 mb-3">
+                  {project.title}
+                </CardTitle>
+                
+                {(project as any).images && (
+                  <div className="mb-4">
+                    <ProjectImageCarousel 
+                      images={(project as any).images} 
+                      projectTitle={project.title} 
+                    />
                   </div>
-                  <CardTitle className="text-2xl text-gray-900 mb-3">
-                    {project.title}
-                  </CardTitle>
-                  <p className="text-gray-600 leading-relaxed mb-4">
-                    {project.description}
-                  </p>
-                  
+                )}
+                
+                <p className="text-gray-600 leading-relaxed mb-4">
+                  {project.description}
+                </p>
+                
+                <div className="grid lg:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">Key Highlights:</h4>
@@ -110,52 +120,43 @@ export const Projects = () => {
                         </Badge>
                       ))}
                     </div>
-
-                    <div className="flex flex-wrap gap-3 pt-4">
-                      {project.github && (
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={project.github} target="_blank" rel="noopener noreferrer">
-                            <Github className="w-4 h-4 mr-2" />
-                            Code
-                          </a>
-                        </Button>
-                      )}
-                      {project.url && (
-                        <Button size="sm" asChild>
-                          <a href={project.url} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="w-4 h-4 mr-2" />
-                            Visit App
-                          </a>
-                        </Button>
-                      )}
-                      {project.learnMoreRoute ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to={project.learnMoreRoute}>
-                            <ArrowRight className="w-4 h-4 mr-2" />
-                            Learn More
-                          </Link>
-                        </Button>
-                      ) : project.learnMoreUrl ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
-                            <ArrowRight className="w-4 h-4 mr-2" />
-                            {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
-                          </a>
-                        </Button>
-                      ) : null}
-                    </div>
                   </div>
-                </CardHeader>
-                
-                <div className="lg:order-2 p-6">
-                  {(project as any).images && (
-                    <ProjectImageCarousel 
-                      images={(project as any).images} 
-                      projectTitle={project.title} 
-                    />
-                  )}
+                  
+                  <div className="flex flex-wrap gap-3 pt-4 lg:pt-0">
+                    {project.github && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.github} target="_blank" rel="noopener noreferrer">
+                          <Github className="w-4 h-4 mr-2" />
+                          Code
+                        </a>
+                      </Button>
+                    )}
+                    {project.url && (
+                      <Button size="sm" asChild>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Visit App
+                        </a>
+                      </Button>
+                    )}
+                    {project.learnMoreRoute ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to={project.learnMoreRoute}>
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Learn More
+                        </Link>
+                      </Button>
+                    ) : project.learnMoreUrl ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              </CardHeader>
             </Card>
           ))}
 
