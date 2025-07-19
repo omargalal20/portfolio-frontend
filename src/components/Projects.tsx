@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Github, ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ProjectImageCarousel } from "./ProjectImageCarousel";
 
 export const Projects = () => {
   const projects = [
@@ -35,7 +36,15 @@ export const Projects = () => {
       github: "https://github.com/omargalal20/medical-assistant-chatbot",
       demo: "#",
       url: "https://medquery-medical-qa-assistant-bsbdkv5n5a-uw.a.run.app/",
-      learnMoreRoute: "/projects/medquery"
+      learnMoreRoute: "/projects/medquery",
+      images: [
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/login.png",
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/home_page.png",
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/general_medical_qa_chat.png",
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/patient_medical_qa_chat.png",
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/patient_management.png",
+        "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/patient_page.png"
+      ]
     },
     {
       title: "Supply Chain Data Pipeline",
@@ -78,6 +87,12 @@ export const Projects = () => {
                 <p className="text-gray-600 text-sm leading-relaxed">
                   {project.description}
                 </p>
+                {(project as any).images && (
+                  <ProjectImageCarousel 
+                    images={(project as any).images} 
+                    projectTitle={project.title} 
+                  />
+                )}
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
