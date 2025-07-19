@@ -1,5 +1,8 @@
 // WebRTC Debug Utilities
 
+import { generateTurnCredentials } from '@/services/v1/portfolio-agent/routes';
+import { BACKEND_CONFIG } from '@/services/v1/common/backend';
+
 export const checkWebRTCSupport = () => {
   const support = {
     RTCPeerConnection: typeof RTCPeerConnection !== 'undefined',
@@ -152,5 +155,141 @@ export const testBackendWebRTCEndpoint = async (backendUrl: string) => {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error'
     };
+  }
+}; 
+
+export const testTurnServerConnectivity = async () => {
+  try {
+    console.log('=== Testing TURN Server Connectivity ===');
+    
+    // Generate TURN credentials from backend
+    console.log('Generating TURN credentials from backend...');
+    const credentials = await generateTurnCredentials(900);
+    console.log('TURN credentials generated:', credentials);
+    
+    // Create test peer connection with TURN servers
+    const pc = new RTCPeerConnection({
+      iceServers: credentials.iceServers
+    });
+    
+    // Add event listeners for debugging
+    pc.oniceconnectionstatechange = () => {
+      console.log('TURN Test - ICE connection state:', pc.iceConnectionState);
+    };
+    
+    pc.onicegatheringstatechange = () => {
+      console.log('TURN Test - ICE gathering state:', pc.iceGatheringState);
+    };
+    
+    pc.onconnectionstatechange = () => {
+      console.log('TURN Test - Connection state:', pc.connectionState);
+    };
+    
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        console.log('TURN Test - ICE candidate:', {
+          type: event.candidate.type,
+          protocol: event.candidate.protocol,
+          address: event.candidate.address,
+          port: event.candidate.port
+        });
+      }
+    };
+    
+    // Create a data channel to trigger ICE gathering
+    const dataChannel = pc.createDataChannel('test');
+    
+    dataChannel.onopen = () => {
+      console.log('TURN Test - Data channel opened successfully');
+    };
+    
+    dataChannel.onclose = () => {
+      console.log('TURN Test - Data channel closed');
+    };
+    
+    dataChannel.onerror = (error) => {
+      console.error('TURN Test - Data channel error:', error);
+    };
+    
+    // Create offer to start ICE gathering
+    console.log('Creating offer to test TURN connectivity...');
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    
+    // Monitor the connection for a period
+    const testDuration = 30000; // 30 seconds
+    const startTime = Date.now();
+    
+    const monitorInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      console.log(`TURN Test - Status at ${elapsed}ms:`, {
+        iceConnectionState: pc.iceConnectionState,
+        iceGatheringState: pc.iceGatheringState,
+        connectionState: pc.connectionState,
+        dataChannelState: dataChannel.readyState
+      });
+      
+      // Check if we have any ICE candidates
+      if (pc.iceGatheringState === 'complete') {
+        console.log('TURN Test - ICE gathering completed');
+      }
+      
+      // Check if connection is established
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+        console.log('TURN Test - ICE connection established successfully');
+        clearInterval(monitorInterval);
+        clearTimeout(testTimeout);
+        
+        // Clean up
+        setTimeout(() => {
+          pc.close();
+          console.log('TURN Test - Connection closed');
+        }, 2000);
+      }
+    }, 2000);
+    
+    // Timeout the test
+    const testTimeout = setTimeout(() => {
+      clearInterval(monitorInterval);
+      console.log('TURN Test - Test completed (timeout)');
+      console.log('Final TURN Test Results:', {
+        iceConnectionState: pc.iceConnectionState,
+        iceGatheringState: pc.iceGatheringState,
+        connectionState: pc.connectionState,
+        dataChannelState: dataChannel.readyState
+      });
+      
+      pc.close();
+    }, testDuration);
+    
+    return {
+      success: true,
+      credentials: credentials,
+      message: 'TURN server test started - check console for results'
+    };
+    
+  } catch (error) {
+    console.error('TURN server test failed:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    };
+  }
+}; 
+
+export const generateTurnServerConfig = async () => {
+  try {
+    console.log('Generating TURN server credentials from backend...');
+    const response = await generateTurnCredentials(900); // 15 minutes TTL
+    console.log('TURN server credentials received:', response);
+    return response.iceServers;
+    
+  } catch (error) {
+    console.error('Failed to generate TURN server config from backend:', error);
+    // Fallback to basic STUN servers
+    return [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ];
   }
 }; 

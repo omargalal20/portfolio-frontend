@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BACKEND_CONFIG } from '@/config/backend';
+import { BACKEND_CONFIG } from '@/services/v1/common/backend';
+import { generateTurnServerConfig } from '@/utils/webrtc-debug';
 
 type ConversationState = 'idle' | 'listening' | 'processing' | 'speaking' | 'connecting' | 'error';
 
@@ -119,7 +120,10 @@ export const useChat = (
       }, 30000); // 30 second timeout
 
       // Create peer connection
-      const pc = new RTCPeerConnection();
+      const iceServers = await generateTurnServerConfig();
+      console.log('Using ICE servers:', iceServers);
+      
+      const pc = new RTCPeerConnection({ iceServers });
       peerConnectionRef.current = pc;
 
       // Monitor connection state changes
