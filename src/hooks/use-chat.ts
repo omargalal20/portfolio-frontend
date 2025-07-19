@@ -30,6 +30,7 @@ interface UseChatReturn {
   clearConversation: () => void;
   requestPermission: () => Promise<void>;
   disconnect: () => void;
+  debugConnectionStatus: () => void;
 }
 
 export const useChat = (
@@ -84,10 +85,28 @@ export const useChat = (
 
   const setupWebRTC = useCallback(async (): Promise<void> => {
     let connectionTimeout: NodeJS.Timeout;
+    const connectionStartTime = Date.now();
     
     try {
       setConversationState('connecting');
       setError(null);
+      
+      // Check network connectivity first
+      try {
+        const networkTest = await fetch(`${backendUrl}${BACKEND_CONFIG.HEALTH_ENDPOINT}`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000) // 5 second timeout
+        });
+        if (!networkTest.ok) {
+          throw new Error(`Backend health check failed: ${networkTest.status}`);
+        }
+        console.log('Network connectivity confirmed');
+      } catch (error) {
+        console.error('Network connectivity issue:', error);
+        setError('Cannot reach server - please check your internet connection');
+        setConversationState('error');
+        return;
+      }
       
       // Add timeout for connection setup
       connectionTimeout = setTimeout(() => {
@@ -102,6 +121,41 @@ export const useChat = (
       // Create peer connection
       const pc = new RTCPeerConnection();
       peerConnectionRef.current = pc;
+
+      // Monitor connection state changes
+      pc.onconnectionstatechange = () => {
+        console.log('Connection state changed:', pc.connectionState);
+        if (pc.connectionState === 'failed') {
+          console.error('WebRTC connection failed');
+          setError('Connection failed - please try again');
+          setConversationState('error');
+          disconnect();
+        }
+      };
+
+      // Monitor ICE connection state
+      pc.oniceconnectionstatechange = () => {
+        console.log('ICE connection state:', pc.iceConnectionState);
+        if (pc.iceConnectionState === 'failed') {
+          console.error('ICE connection failed');
+          setError('Network connection failed - please check your internet connection');
+          setConversationState('error');
+        } else if (pc.iceConnectionState === 'connected') {
+          console.log('ICE connection established successfully');
+        } else if (pc.iceConnectionState === 'completed') {
+          console.log('ICE connection completed');
+        }
+      };
+
+      // Monitor ICE gathering state
+      pc.onicegatheringstatechange = () => {
+        console.log('ICE gathering state:', pc.iceGatheringState);
+      };
+
+      // Monitor signaling state
+      pc.onsignalingstatechange = () => {
+        console.log('Signaling state:', pc.signalingState);
+      };
 
       // Get audio stream
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -125,17 +179,66 @@ export const useChat = (
         }
       };
 
+      // Add data channel timeout
+      const dataChannelTimeout = setTimeout(() => {
+        if (dataChannel.readyState !== 'open') {
+          console.error('Data channel failed to open within timeout');
+          console.error('Current data channel state:', dataChannel.readyState);
+          console.error('Current ICE connection state:', pc.iceConnectionState);
+          console.error('Current connection state:', pc.connectionState);
+          console.error('Current signaling state:', pc.signalingState);
+          setError('Data channel timeout - connection may be blocked by firewall or network issues');
+          setConversationState('error');
+          disconnect();
+        }
+      }, 30000); // Extended to 30 seconds for slower networks
+
+      // Clear data channel timeout when it opens
       dataChannel.onopen = () => {
         console.log('Data channel opened');
+        clearTimeout(dataChannelTimeout);
         clearTimeout(connectionTimeout);
+        setIsConnected(true);
+        setConversationState('idle');
+      };
+
+      // Add periodic connection status logging
+      const statusInterval = setInterval(() => {
+        if (dataChannel.readyState === 'open') {
+          clearInterval(statusInterval);
+          return;
+        }
+        
+        console.log('Connection Status Check:', {
+          dataChannelState: dataChannel.readyState,
+          iceConnectionState: pc.iceConnectionState,
+          connectionState: pc.connectionState,
+          signalingState: pc.signalingState,
+          timeElapsed: Date.now() - connectionStartTime
+        });
+      }, 5000); // Check every 5 seconds
+
+      // Clear interval when data channel opens or connection fails
+      dataChannel.onopen = () => {
+        console.log('Data channel opened');
+        clearTimeout(dataChannelTimeout);
+        clearTimeout(connectionTimeout);
+        clearInterval(statusInterval);
         setIsConnected(true);
         setConversationState('idle');
       };
 
       dataChannel.onclose = () => {
         console.log('Data channel closed');
+        clearInterval(statusInterval);
         setIsConnected(false);
         setConversationState('idle');
+      };
+
+      dataChannel.onerror = (error) => {
+        console.error('Data channel error:', error);
+        setError('Data channel error - please try again');
+        setConversationState('error');
       };
 
       // Handle incoming audio tracks
@@ -143,6 +246,41 @@ export const useChat = (
         if (audioElementRef?.current && audioElementRef.current.srcObject !== event.streams[0]) {
           audioElementRef.current.srcObject = event.streams[0];
         }
+      };
+
+      // Handle incoming data channels (in case backend creates the data channel)
+      pc.ondatachannel = (event) => {
+        console.log('Received data channel from backend:', event.channel.label);
+        const receivedDataChannel = event.channel;
+        
+        receivedDataChannel.onopen = () => {
+          console.log('Received data channel opened');
+          dataChannelRef.current = receivedDataChannel;
+          clearTimeout(dataChannelTimeout);
+          clearTimeout(connectionTimeout);
+          clearInterval(statusInterval);
+          setIsConnected(true);
+          setConversationState('idle');
+        };
+        
+        receivedDataChannel.onmessage = (event) => {
+          try {
+            const message: WebRTCMessage = JSON.parse(event.data);
+            handleServerMessage(message);
+          } catch (error) {
+            console.error('Error parsing server message:', error);
+          }
+        };
+        
+        receivedDataChannel.onclose = () => {
+          console.log('Received data channel closed');
+          setIsConnected(false);
+          setConversationState('idle');
+        };
+        
+        receivedDataChannel.onerror = (error) => {
+          console.error('Received data channel error:', error);
+        };
       };
 
       // Generate WebRTC ID
@@ -162,7 +300,7 @@ export const useChat = (
           
           // Send the candidate to the backend
           try {
-            await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
+            const response = await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -171,6 +309,10 @@ export const useChat = (
                 type: "ice-candidate",
               })
             });
+            
+            if (!response.ok) {
+              console.error('Failed to send ICE candidate:', response.status, response.statusText);
+            }
           } catch (error) {
             console.error('Error sending ICE candidate:', error);
           }
@@ -192,8 +334,12 @@ export const useChat = (
         })
       });
 
+      console.log('Backend response status:', response.status);
+      console.log('Backend response headers:', Object.fromEntries(response.headers.entries()));
+
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('Backend error response:', errorData);
         if (errorData.status === 'failed' && errorData.meta?.error === 'concurrency_limit_reached') {
           throw new Error(`Server is at capacity (limit: ${errorData.meta.limit})`);
         }
@@ -201,6 +347,10 @@ export const useChat = (
       }
 
       const serverResponse = await response.json();
+      console.log('Received server response:', serverResponse);
+      console.log('Server response type:', serverResponse.type);
+      console.log('Server SDP length:', serverResponse.sdp?.length || 0);
+      
       console.log('Received server response, setting remote description...');
       await pc.setRemoteDescription(serverResponse);
       
@@ -383,6 +533,33 @@ export const useChat = (
     setError(null);
   };
 
+  // Debug function to check connection status
+  const debugConnectionStatus = () => {
+    if (peerConnectionRef.current) {
+      console.log('=== WebRTC Connection Debug ===');
+      console.log('Connection State:', peerConnectionRef.current.connectionState);
+      console.log('ICE Connection State:', peerConnectionRef.current.iceConnectionState);
+      console.log('ICE Gathering State:', peerConnectionRef.current.iceGatheringState);
+      console.log('Signaling State:', peerConnectionRef.current.signalingState);
+      
+      if (dataChannelRef.current) {
+        console.log('Data Channel State:', dataChannelRef.current.readyState);
+        console.log('Data Channel Buffered Amount:', dataChannelRef.current.bufferedAmount);
+      }
+      
+      console.log('Is Connected State:', isConnected);
+      console.log('Conversation State:', conversationState);
+      console.log('==============================');
+    }
+  };
+
+  // Add debug logging to useEffect
+  useEffect(() => {
+    if (peerConnectionRef.current) {
+      debugConnectionStatus();
+    }
+  }, [isConnected, conversationState]);
+
   return {
     // State
     conversationState,
@@ -397,6 +574,7 @@ export const useChat = (
     sendMessage,
     clearConversation,
     requestPermission,
-    disconnect
+    disconnect,
+    debugConnectionStatus
   };
 }; 

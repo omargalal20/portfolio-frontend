@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mic, MicOff, MessageCircle, X, AlertCircle } from 'lucide-react';
+import { Mic, MicOff, MessageCircle, X, AlertCircle, Bug } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChat } from '@/hooks/use-chat';
 import { BACKEND_CONFIG } from '@/config/backend';
+import { checkWebRTCSupport, testNetworkConnectivity, logConnectionDetails, testBackendWebRTCEndpoint } from '@/utils/webrtc-debug';
 
 export const VoiceWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,7 +25,8 @@ export const VoiceWidget = () => {
     sendMessage,
     clearConversation,
     requestPermission,
-    disconnect
+    disconnect,
+    debugConnectionStatus
   } = useChat(BACKEND_CONFIG.BASE_URL, audioElementRef);
 
   // Auto-scroll to bottom when messages change
@@ -36,6 +38,68 @@ export const VoiceWidget = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Debug functions
+  const runDebugChecks = async () => {
+    console.log('=== Running WebRTC Debug Checks ===');
+    
+    // Check WebRTC support
+    const support = checkWebRTCSupport();
+    
+    // Test network connectivity
+    const networkTest = await testNetworkConnectivity(BACKEND_CONFIG.BASE_URL);
+    
+    // Test backend WebRTC endpoint
+    const backendTest = await testBackendWebRTCEndpoint(BACKEND_CONFIG.BASE_URL);
+    
+    // Log current connection status
+    debugConnectionStatus();
+    
+    console.log('=== Debug Summary ===');
+    console.log('WebRTC Support:', support);
+    console.log('Network Test:', networkTest);
+    console.log('Backend WebRTC Test:', backendTest);
+    console.log('=====================');
+  };
+
+  const testConnection = async () => {
+    console.log('=== Testing WebRTC Connection ===');
+    
+    try {
+      // Create a test peer connection
+      const pc = new RTCPeerConnection();
+      
+      // Add event listeners
+      pc.onconnectionstatechange = () => {
+        console.log('Test - Connection state:', pc.connectionState);
+      };
+      
+      pc.oniceconnectionstatechange = () => {
+        console.log('Test - ICE connection state:', pc.iceConnectionState);
+      };
+      
+      // Create a test data channel
+      const dataChannel = pc.createDataChannel('test');
+      dataChannel.onopen = () => console.log('Test - Data channel opened');
+      dataChannel.onclose = () => console.log('Test - Data channel closed');
+      dataChannel.onerror = (error) => console.error('Test - Data channel error:', error);
+      
+      // Create offer
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      
+      console.log('Test - Local description created');
+      logConnectionDetails(pc, dataChannel);
+      
+      // Clean up
+      setTimeout(() => {
+        pc.close();
+        console.log('Test connection closed');
+      }, 5000);
+      
+    } catch (error) {
+      console.error('Test connection failed:', error);
+    }
+  };
 
 
   const getStateColor = () => {
@@ -168,8 +232,6 @@ export const VoiceWidget = () => {
                 {conversationState === 'listening' ? 'Release to Stop' : 'Push to Talk'}
               </Button>
 
-
-
               {isConnected && (
                 <Button
                   variant="outline"
@@ -179,6 +241,36 @@ export const VoiceWidget = () => {
                 >
                   Disconnect
                 </Button>
+              )}
+
+              {/* Debug button for development */}
+              {process.env.NODE_ENV === 'development' && (
+                <div className="flex space-x-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={debugConnectionStatus}
+                    title="Debug connection status"
+                  >
+                    <Bug className="w-3 h-3" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={runDebugChecks}
+                    title="Run comprehensive debug checks"
+                  >
+                    Debug All
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={testConnection}
+                    title="Test WebRTC connection"
+                  >
+                    Test
+                  </Button>
+                </div>
               )}
             </div>
 
