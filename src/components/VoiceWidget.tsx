@@ -6,7 +6,7 @@ import { Mic, MicOff, MessageCircle, X, AlertCircle, Bug } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChat } from '@/hooks/use-chat';
 import { BACKEND_CONFIG } from '@/services/v1/common/backend';
-import { checkWebRTCSupport, testNetworkConnectivity, logConnectionDetails, testBackendWebRTCEndpoint, testTurnServerConnectivity } from '@/utils/webrtc-debug';
+import { checkWebRTCSupport, testNetworkConnectivity, logConnectionDetails } from '@/utils/webrtc-debug';
 
 export const VoiceWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -48,20 +48,12 @@ export const VoiceWidget = () => {
     // Test network connectivity
     const networkTest = await testNetworkConnectivity(BACKEND_CONFIG.BASE_URL);
     
-    // Test backend WebRTC endpoint
-    const backendTest = await testBackendWebRTCEndpoint(BACKEND_CONFIG.BASE_URL);
-    
-    // Test TURN server connectivity
-    const turnTest = await testTurnServerConnectivity();
-    
     // Log current connection status
     debugConnectionStatus();
     
     console.log('=== Debug Summary ===');
     console.log('WebRTC Support:', support);
     console.log('Network Test:', networkTest);
-    console.log('Backend WebRTC Test:', backendTest);
-    console.log('Turn Server Test:', turnTest);
     console.log('=====================');
   };
 
@@ -273,15 +265,6 @@ export const VoiceWidget = () => {
                     title="Test WebRTC connection"
                   >
                     Test
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={testTurnServerConnectivity}
-                    title="Test TURN server connectivity"
-                    className="bg-blue-50 hover:bg-blue-100"
-                  >
-                    TURN
                   </Button>
                 </div>
               )}

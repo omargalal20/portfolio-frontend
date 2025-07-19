@@ -144,21 +144,23 @@ export const useChat = (
           console.error('ICE connection failed');
           setError('Network connection failed - please check your internet connection');
           setConversationState('error');
-        } else if (pc.iceConnectionState === 'connected') {
-          console.log('ICE connection established successfully');
-        } else if (pc.iceConnectionState === 'completed') {
-          console.log('ICE connection completed');
         }
       };
 
       // Monitor ICE gathering state
       pc.onicegatheringstatechange = () => {
-        console.log('ICE gathering state:', pc.iceGatheringState);
+        // Log only when gathering is complete
+        if (pc.iceGatheringState === 'complete') {
+          console.log('ICE gathering completed');
+        }
       };
 
       // Monitor signaling state
       pc.onsignalingstatechange = () => {
-        console.log('Signaling state:', pc.signalingState);
+        // Log only when signaling is stable
+        if (pc.signalingState === 'stable') {
+          console.log('Signaling stable');
+        }
       };
 
       // Get audio stream
@@ -206,35 +208,8 @@ export const useChat = (
         setConversationState('idle');
       };
 
-      // Add periodic connection status logging
-      const statusInterval = setInterval(() => {
-        if (dataChannel.readyState === 'open') {
-          clearInterval(statusInterval);
-          return;
-        }
-        
-        console.log('Connection Status Check:', {
-          dataChannelState: dataChannel.readyState,
-          iceConnectionState: pc.iceConnectionState,
-          connectionState: pc.connectionState,
-          signalingState: pc.signalingState,
-          timeElapsed: Date.now() - connectionStartTime
-        });
-      }, 5000); // Check every 5 seconds
-
-      // Clear interval when data channel opens or connection fails
-      dataChannel.onopen = () => {
-        console.log('Data channel opened');
-        clearTimeout(dataChannelTimeout);
-        clearTimeout(connectionTimeout);
-        clearInterval(statusInterval);
-        setIsConnected(true);
-        setConversationState('idle');
-      };
-
       dataChannel.onclose = () => {
         console.log('Data channel closed');
-        clearInterval(statusInterval);
         setIsConnected(false);
         setConversationState('idle');
       };
@@ -262,7 +237,6 @@ export const useChat = (
           dataChannelRef.current = receivedDataChannel;
           clearTimeout(dataChannelTimeout);
           clearTimeout(connectionTimeout);
-          clearInterval(statusInterval);
           setIsConnected(true);
           setConversationState('idle');
         };
@@ -338,9 +312,6 @@ export const useChat = (
         })
       });
 
-      console.log('Backend response status:', response.status);
-      console.log('Backend response headers:', Object.fromEntries(response.headers.entries()));
-
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Backend error response:', errorData);
@@ -351,10 +322,6 @@ export const useChat = (
       }
 
       const serverResponse = await response.json();
-      console.log('Received server response:', serverResponse);
-      console.log('Server response type:', serverResponse.type);
-      console.log('Server SDP length:', serverResponse.sdp?.length || 0);
-      
       console.log('Received server response, setting remote description...');
       await pc.setRemoteDescription(serverResponse);
       
