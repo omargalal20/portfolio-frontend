@@ -183,8 +183,8 @@ export const Projects = () => {
                     />
                   )}
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
+                <CardContent className="flex flex-col h-full">
+                  <div className="flex-1 space-y-4">
                     <div>
                       <h4 className="font-semibold text-sm text-gray-900 mb-2">Key Highlights:</h4>
                       <ul className="space-y-1">
@@ -204,40 +204,40 @@ export const Projects = () => {
                         </Badge>
                       ))}
                     </div>
+                  </div>
 
-                    <div className="flex flex-wrap gap-3 pt-4">
-                      {project.github && (
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={project.github} target="_blank" rel="noopener noreferrer">
-                            <Github className="w-4 h-4 mr-2" />
-                            Code
-                          </a>
-                        </Button>
-                      )}
-                      {project.url && (
-                        <Button size="sm" asChild>
-                          <a href={project.url} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="w-4 h-4 mr-2" />
-                            Visit App
-                          </a>
-                        </Button>
-                      )}
-                      {project.learnMoreRoute ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to={project.learnMoreRoute}>
-                            <ArrowRight className="w-4 h-4 mr-2" />
-                            Learn More
-                          </Link>
-                        </Button>
-                      ) : project.learnMoreUrl ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
-                            <ArrowRight className="w-4 h-4 mr-2" />
-                            {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
-                          </a>
-                        </Button>
-                      ) : null}
-                    </div>
+                  <div className="flex flex-wrap gap-3 pt-4 mt-auto">
+                    {project.github && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.github} target="_blank" rel="noopener noreferrer">
+                          <Github className="w-4 h-4 mr-2" />
+                          Code
+                        </a>
+                      </Button>
+                    )}
+                    {project.url && (
+                      <Button size="sm" asChild>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Visit App
+                        </a>
+                      </Button>
+                    )}
+                    {project.learnMoreRoute ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to={project.learnMoreRoute}>
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Learn More
+                        </Link>
+                      </Button>
+                    ) : project.learnMoreUrl ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.learnMoreUrl} target="_blank" rel="noopener noreferrer">
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          {project.type === "Bachelor Thesis Project" ? "View Thesis" : "Learn More"}
+                        </a>
+                      </Button>
+                    ) : null}
                   </div>
                 </CardContent>
               </Card>
