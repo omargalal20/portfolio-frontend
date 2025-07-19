@@ -163,7 +163,7 @@ export const Projects = () => {
           {/* Second row - Other projects */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {projects.filter(project => project.title !== "Medquery").map((project, index) => (
-              <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+              <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col h-full">
                 <CardHeader>
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="outline" className="text-xs">
