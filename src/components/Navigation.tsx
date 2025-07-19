@@ -21,7 +21,7 @@ export const Navigation = () => {
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center space-x-3">
             <img 
-              src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects//portfolio-icon.png" 
+              src="https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/assets//portfolio-icon.png" 
               alt="Portfolio Icon" 
               className="h-14 w-14 rounded-full"
             />
