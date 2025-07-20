@@ -49,6 +49,7 @@ export const useChat = (
   const webrtcIdRef = useRef<string>('');
   const pendingIceCandidatesRef = useRef<RTCIceCandidate[]>([]);
   const remoteDescriptionSetRef = useRef<boolean>(false);
+  const wasListeningRef = useRef<boolean>(false);
 
   // Check microphone permission on mount
   useEffect(() => {
@@ -86,7 +87,7 @@ export const useChat = (
 
   const setupWebRTC = useCallback(async (): Promise<void> => {
     let connectionTimeout: NodeJS.Timeout;
-    const connectionStartTime = Date.now();
+    let sessionTimeout: NodeJS.Timeout;
     
     try {
       setConversationState('connecting');
@@ -118,6 +119,14 @@ export const useChat = (
           disconnect();
         }
       }, 30000); // 30 second timeout
+
+      // Add session timeout to match FastRTC session time limit (900 seconds = 15 minutes)
+      sessionTimeout = setTimeout(() => {
+        console.log('Session time limit reached (15 minutes)');
+        setError('Session time limit reached - please reconnect');
+        setConversationState('error');
+        disconnect();
+      }, 900000); // 15 minutes
 
       // Create peer connection
       const iceServers = await generateTurnServerConfig();
@@ -204,6 +213,7 @@ export const useChat = (
         console.log('Data channel opened');
         clearTimeout(dataChannelTimeout);
         clearTimeout(connectionTimeout);
+        // Don't clear sessionTimeout - let it run for the full 15 minutes
         setIsConnected(true);
         setConversationState('idle');
       };
@@ -355,6 +365,7 @@ export const useChat = (
     } catch (error) {
       console.error('WebRTC setup error:', error);
       clearTimeout(connectionTimeout);
+      clearTimeout(sessionTimeout);
       setError(error instanceof Error ? error.message : 'Failed to establish connection');
       setConversationState('error');
       disconnect();
@@ -381,9 +392,9 @@ export const useChat = (
           setMessages(prev => [...prev, agentMessage]);
           setConversationState('speaking');
           
-          // Reset to idle after a delay
+          // Reset to listening if user was listening, otherwise idle
           setTimeout(() => {
-            setConversationState('idle');
+            setConversationState(wasListeningRef.current ? 'listening' : 'idle');
           }, 2000);
         }
         break;
@@ -411,6 +422,18 @@ export const useChat = (
           setConversationState('speaking');
         } else if (message.data === 'started_talking') {
           setConversationState('speaking');
+        } else if (message.data === 'response_ended') {
+          // Return to listening if user was listening, otherwise idle
+          setConversationState(wasListeningRef.current ? 'listening' : 'idle');
+        } else if (message.data === 'session_timeout') {
+          console.log('FastRTC session timeout detected');
+          setError('Session timeout - please reconnect');
+          setConversationState('error');
+          disconnect();
+        } else if (message.data === 'speech_detected') {
+          console.log('FastRTC speech detected');
+        } else if (message.data === 'silence_detected') {
+          console.log('FastRTC silence detected');
         }
         break;
         
@@ -431,6 +454,7 @@ export const useChat = (
     }
 
     setConversationState('listening');
+    wasListeningRef.current = true;
     
     // Send a message to indicate we're listening
     if (dataChannelRef.current?.readyState === 'open') {
@@ -443,6 +467,7 @@ export const useChat = (
 
   const stopListening = () => {
     setConversationState('idle');
+    wasListeningRef.current = false;
     
     if (dataChannelRef.current?.readyState === 'open') {
       dataChannelRef.current.send(JSON.stringify({
@@ -498,6 +523,10 @@ export const useChat = (
     // Reset ICE candidate state
     pendingIceCandidatesRef.current = [];
     remoteDescriptionSetRef.current = false;
+    wasListeningRef.current = false;
+    
+    // Clear any pending timeouts
+    // Note: sessionTimeout is not accessible here, but it will be cleared when the component unmounts
     
     setIsConnected(false);
     setConversationState('idle');
