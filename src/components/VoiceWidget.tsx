@@ -120,6 +120,30 @@ export const VoiceWidget = () => {
     }
   };
 
+  const getButtonText = () => {
+    if (!isConnected) {
+      return 'Connect';
+    }
+    
+    switch (conversationState) {
+      case 'listening': return 'Stop Listening';
+      default: return 'Press to Talk';
+    }
+  };
+
+  const handleMainButtonClick = async () => {
+    if (!isConnected) {
+      // Connect to WebRTC
+      await startListening();
+    } else if (conversationState === 'listening') {
+      // Stop listening
+      stopListening();
+    } else {
+      // Start listening
+      await startListening();
+    }
+  };
+
   if (!isOpen) {
     return (
       <div className="fixed bottom-6 right-6 z-50">
@@ -182,7 +206,7 @@ export const VoiceWidget = () => {
                 <div className="text-center text-gray-500 text-sm">
                   <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p>Hi! I'm Omar's AI assistant.</p>
-                  <p>Click the microphone to start talking!</p>
+                  <p>{isConnected ? 'Click Press to Talk to start a conversation!' : 'Click Connect to start a conversation!'}</p>
                 </div>
               ) : (
                 messages.map((message) => (
@@ -216,16 +240,22 @@ export const VoiceWidget = () => {
               <Button
                 variant={conversationState === 'listening' ? "default" : "outline"}
                 size="sm"
-                onClick={conversationState === 'listening' ? stopListening : startListening}
+                onClick={handleMainButtonClick}
                 disabled={conversationState === 'processing' || conversationState === 'speaking' || conversationState === 'connecting' || conversationState === 'error'}
-                className={conversationState === 'listening' ? "bg-red-500 hover:bg-red-600" : ""}
+                className={
+                  conversationState === 'listening' 
+                    ? "bg-red-500 hover:bg-red-600" 
+                    : !isConnected 
+                    ? "bg-blue-500 hover:bg-blue-600 text-white" 
+                    : ""
+                }
               >
                 {conversationState === 'listening' ? (
                   <MicOff className="w-4 h-4 mr-2" />
                 ) : (
                   <Mic className="w-4 h-4 mr-2" />
                 )}
-                {conversationState === 'listening' ? 'Release to Stop' : 'Push to Talk'}
+                {getButtonText()}
               </Button>
 
               {isConnected && (
