@@ -31,6 +31,8 @@ This portfolio showcases my experience, projects, and technical skills while pro
 - **UI Framework**: shadcn/ui components
 - **Styling**: Tailwind CSS
 - **WebRTC**: Custom implementation for real-time audio
+- **TURN Servers**: Cloudflare TURN for NAT traversal
+- **Service Architecture**: Structured API services with TypeScript interfaces
 - **Deployment**: Vercel (Frontend), EC2 + Cloudflared (Backend)
 
 ## 🎤 Voice Widget Architecture
@@ -39,25 +41,29 @@ The voice widget implements a sophisticated WebRTC connection system:
 
 ### WebRTC Flow
 
-1. **Connection Setup**: Establishes peer-to-peer connection with backend
-2. **Audio Streaming**: Captures microphone input and streams to server
-3. **Real-time Processing**: Backend processes audio and returns AI responses
-4. **Bidirectional Communication**: Both audio and text data channels
+1. **TURN Authentication**: Backend generates short-lived TURN credentials
+2. **Connection Setup**: Establishes peer-to-peer connection with TURN servers
+3. **Audio Streaming**: Captures microphone input and streams to server
+4. **Real-time Processing**: Backend processes audio and returns AI responses
+5. **Bidirectional Communication**: Both audio and text data channels
 
 ### Technical Implementation
 
+- **TURN Server Integration**: Dynamic credential generation and authentication
+- **Service Architecture**: Organized API calls with TypeScript interfaces
 - **ICE Candidate Management**: Proper buffering and timing for connection establishment
 - **Data Channels**: Text-based messaging for UI updates
 - **Audio Tracks**: Real-time audio streaming for voice interaction
 - **Error Handling**: Comprehensive error management and timeout protection
+- **Session Management**: 15-minute session limits with automatic cleanup
 
 ## 🔧 Recent Technical Challenge & Solution
 
-### Issue: WebRTC Connection Failures
+### Issue 1: WebRTC Connection Failures
 
 During deployment, we encountered a critical WebRTC connection issue where the frontend was sending ICE candidates to the backend before the backend had processed the SDP offer, resulting in "unknown connection" errors.
 
-#### Root Cause
+#### Root Cause - ICE Candidate Timing
 
 The problem was in the ICE candidate handling sequence:
 
@@ -97,6 +103,66 @@ pc.onicecandidate = async ({ candidate }) => {
   }
 };
 ```
+
+### Issue 2: Data Channel Not Opening - TURN Server Authentication
+
+After resolving the ICE candidate timing issue, we faced another critical problem where the WebRTC data channel would not open, causing the connection to hang indefinitely.
+
+#### Root Cause - TURN Server Authentication
+
+The issue was related to TURN server authentication:
+
+- Frontend was using hardcoded STUN servers only
+- No TURN server credentials for NAT traversal
+- Firewalls and network restrictions blocked direct connections
+- Cloudflare TURN servers required proper authentication
+
+#### Solution Implemented - TURN Server Authentication
+
+1. **Dynamic TURN Credentials**: Backend API generates short-lived TURN credentials
+2. **Cloudflare TURN Integration**: Proper authentication with Cloudflare's TURN servers
+3. **Service Architecture**: Organized API calls into structured services
+4. **Fallback Strategy**: STUN servers as backup if TURN fails
+
+#### Code Changes - TURN Server Authentication
+
+```typescript
+// Before: Hardcoded STUN servers only
+const pc = new RTCPeerConnection({
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }
+  ]
+});
+
+// After: Dynamic TURN credentials from backend
+const generateTurnServerConfig = async () => {
+  const response = await fetch('/api/v1/portfolio-agent/turn-credentials?ttl=900');
+  const credentials = await response.json();
+  return credentials.iceServers;
+};
+
+const pc = new RTCPeerConnection({
+  iceServers: await generateTurnServerConfig()
+});
+```
+
+#### Service Architecture
+
+```bash
+src/services/v1/
+├── common/
+│   └── backend.ts          # Backend configuration
+└── portfolio-agent/
+    ├── routes.ts           # API routes and functions
+    └── types.ts            # TypeScript interfaces
+```
+
+#### TURN Server Configuration
+
+- **Credentials TTL**: 15 minutes (900 seconds)
+- **Multiple Transport Protocols**: UDP, TCP, and secure TURN
+- **Automatic Fallback**: STUN servers if TURN authentication fails
+- **Session Alignment**: Matches FastRTC session time limit
 
 ## 🚀 Getting Started
 
@@ -167,8 +233,12 @@ src/
 │   └── VoiceWidget.tsx # Voice chat interface
 ├── hooks/              # Custom React hooks
 │   └── use-chat.ts    # WebRTC chat logic
-├── config/             # Configuration files
-│   └── backend.ts     # Backend API config
+├── services/           # API services
+│   └── v1/
+│       ├── common/     # Shared configuration
+│       └── portfolio-agent/ # Portfolio agent API
+├── utils/              # Utility functions
+│   └── webrtc-debug.ts # WebRTC debugging utilities
 └── pages/              # Page components
 ```
 
