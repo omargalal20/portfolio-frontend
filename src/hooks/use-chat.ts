@@ -50,6 +50,13 @@ export const useChat = (
   const pendingIceCandidatesRef = useRef<RTCIceCandidate[]>([]);
   const remoteDescriptionSetRef = useRef<boolean>(false);
   const wasListeningRef = useRef<boolean>(false);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  
+  // Timeout refs for proper cleanup
+  const connectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const sessionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const dataChannelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const stateTransitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check microphone permission on mount
   useEffect(() => {
@@ -67,10 +74,9 @@ export const useChat = (
       result.addEventListener('change', () => {
         setHasPermission(result.state === 'granted');
       });
-    } catch (error) {
-      console.log('Permission API not supported');
-      setHasPermission(null);
-    }
+          } catch (error) {
+        setHasPermission(null);
+      }
   };
 
   const requestPermission = async () => {
@@ -85,10 +91,26 @@ export const useChat = (
     }
   };
 
+  const clearAllTimeouts = () => {
+    if (connectionTimeoutRef.current) {
+      clearTimeout(connectionTimeoutRef.current);
+      connectionTimeoutRef.current = null;
+    }
+    if (sessionTimeoutRef.current) {
+      clearTimeout(sessionTimeoutRef.current);
+      sessionTimeoutRef.current = null;
+    }
+    if (dataChannelTimeoutRef.current) {
+      clearTimeout(dataChannelTimeoutRef.current);
+      dataChannelTimeoutRef.current = null;
+    }
+    if (stateTransitionTimeoutRef.current) {
+      clearTimeout(stateTransitionTimeoutRef.current);
+      stateTransitionTimeoutRef.current = null;
+    }
+  };
+
   const setupWebRTC = useCallback(async (): Promise<void> => {
-    let connectionTimeout: NodeJS.Timeout;
-    let sessionTimeout: NodeJS.Timeout;
-    
     try {
       setConversationState('connecting');
       setError(null);
@@ -102,16 +124,15 @@ export const useChat = (
         if (!networkTest.ok) {
           throw new Error(`Backend health check failed: ${networkTest.status}`);
         }
-        console.log('Network connectivity confirmed');
       } catch (error) {
         console.error('Network connectivity issue:', error);
-        setError('Cannot reach server - please check your internet connection');
+        setError('Cannot reach server - refresh the page and try again');
         setConversationState('error');
         return;
       }
       
       // Add timeout for connection setup
-      connectionTimeout = setTimeout(() => {
+      connectionTimeoutRef.current = setTimeout(() => {
         if (conversationState === 'connecting') {
           console.error('WebRTC connection timeout');
           setError('Connection timeout - please try again');
@@ -121,8 +142,7 @@ export const useChat = (
       }, 30000); // 30 second timeout
 
       // Add session timeout to match FastRTC session time limit (900 seconds = 15 minutes)
-      sessionTimeout = setTimeout(() => {
-        console.log('Session time limit reached (15 minutes)');
+      sessionTimeoutRef.current = setTimeout(() => {
         setError('Session time limit reached - please reconnect');
         setConversationState('error');
         disconnect();
@@ -130,50 +150,37 @@ export const useChat = (
 
       // Create peer connection
       const iceServers = await generateTurnServerConfig();
-      console.log('Using ICE servers:', iceServers);
-      
       const pc = new RTCPeerConnection({ iceServers });
       peerConnectionRef.current = pc;
 
       // Monitor connection state changes
       pc.onconnectionstatechange = () => {
-        console.log('Connection state changed:', pc.connectionState);
         if (pc.connectionState === 'failed') {
           console.error('WebRTC connection failed');
           setError('Connection failed - please try again');
           setConversationState('error');
           disconnect();
+        } else if (pc.connectionState === 'disconnected') {
+          setIsConnected(false);
+          setConversationState('idle');
         }
       };
 
       // Monitor ICE connection state
       pc.oniceconnectionstatechange = () => {
-        console.log('ICE connection state:', pc.iceConnectionState);
         if (pc.iceConnectionState === 'failed') {
           console.error('ICE connection failed');
           setError('Network connection failed - please check your internet connection');
           setConversationState('error');
-        }
-      };
-
-      // Monitor ICE gathering state
-      pc.onicegatheringstatechange = () => {
-        // Log only when gathering is complete
-        if (pc.iceGatheringState === 'complete') {
-          console.log('ICE gathering completed');
-        }
-      };
-
-      // Monitor signaling state
-      pc.onsignalingstatechange = () => {
-        // Log only when signaling is stable
-        if (pc.signalingState === 'stable') {
-          console.log('Signaling stable');
+        } else if (pc.iceConnectionState === 'disconnected') {
+          setIsConnected(false);
+          setConversationState('idle');
         }
       };
 
       // Get audio stream
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream; // Store for cleanup
       
       // Add audio tracks to peer connection
       stream.getTracks().forEach((track) => {
@@ -195,7 +202,7 @@ export const useChat = (
       };
 
       // Add data channel timeout
-      const dataChannelTimeout = setTimeout(() => {
+      dataChannelTimeoutRef.current = setTimeout(() => {
         if (dataChannel.readyState !== 'open') {
           console.error('Data channel failed to open within timeout');
           console.error('Current data channel state:', dataChannel.readyState);
@@ -210,18 +217,22 @@ export const useChat = (
 
       // Clear data channel timeout when it opens
       dataChannel.onopen = () => {
-        console.log('Data channel opened');
-        clearTimeout(dataChannelTimeout);
-        clearTimeout(connectionTimeout);
-        // Don't clear sessionTimeout - let it run for the full 15 minutes
+        if (dataChannelTimeoutRef.current) {
+          clearTimeout(dataChannelTimeoutRef.current);
+          dataChannelTimeoutRef.current = null;
+        }
+        if (connectionTimeoutRef.current) {
+          clearTimeout(connectionTimeoutRef.current);
+          connectionTimeoutRef.current = null;
+        }
         setIsConnected(true);
         setConversationState('idle');
       };
 
       dataChannel.onclose = () => {
-        console.log('Data channel closed');
         setIsConnected(false);
         setConversationState('idle');
+        wasListeningRef.current = false;
       };
 
       dataChannel.onerror = (error) => {
@@ -239,14 +250,18 @@ export const useChat = (
 
       // Handle incoming data channels (in case backend creates the data channel)
       pc.ondatachannel = (event) => {
-        console.log('Received data channel from backend:', event.channel.label);
         const receivedDataChannel = event.channel;
         
         receivedDataChannel.onopen = () => {
-          console.log('Received data channel opened');
           dataChannelRef.current = receivedDataChannel;
-          clearTimeout(dataChannelTimeout);
-          clearTimeout(connectionTimeout);
+          if (dataChannelTimeoutRef.current) {
+            clearTimeout(dataChannelTimeoutRef.current);
+            dataChannelTimeoutRef.current = null;
+          }
+          if (connectionTimeoutRef.current) {
+            clearTimeout(connectionTimeoutRef.current);
+            connectionTimeoutRef.current = null;
+          }
           setIsConnected(true);
           setConversationState('idle');
         };
@@ -261,9 +276,9 @@ export const useChat = (
         };
         
         receivedDataChannel.onclose = () => {
-          console.log('Received data channel closed');
           setIsConnected(false);
           setConversationState('idle');
+          wasListeningRef.current = false;
         };
         
         receivedDataChannel.onerror = (error) => {
@@ -277,11 +292,8 @@ export const useChat = (
       // Handle ICE candidates
       pc.onicecandidate = async ({ candidate }) => {
         if (candidate) {
-          console.debug("ICE candidate generated", candidate);
-          
           // If remote description is not set yet, buffer the candidate
           if (!remoteDescriptionSetRef.current) {
-            console.debug("Buffering ICE candidate - remote description not set yet");
             pendingIceCandidatesRef.current.push(candidate);
             return;
           }
@@ -311,7 +323,6 @@ export const useChat = (
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-      console.log('Sending WebRTC offer to backend...');
       const response = await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -332,15 +343,12 @@ export const useChat = (
       }
 
       const serverResponse = await response.json();
-      console.log('Received server response, setting remote description...');
       await pc.setRemoteDescription(serverResponse);
       
       // Mark that remote description is set
       remoteDescriptionSetRef.current = true;
-      console.log('Remote description set, ICE candidates can now be sent');
       
       // Send any buffered ICE candidates
-      console.debug(`Sending ${pendingIceCandidatesRef.current.length} buffered ICE candidates`);
       for (const candidate of pendingIceCandidatesRef.current) {
         try {
           await fetch(`${backendUrl}${BACKEND_CONFIG.WEBRTC_OFFER_ENDPOINT}`, {
@@ -352,7 +360,6 @@ export const useChat = (
               type: "ice-candidate",
             })
           });
-          console.debug('Successfully sent buffered ICE candidate');
         } catch (error) {
           console.error('Error sending buffered ICE candidate:', error);
         }
@@ -360,28 +367,30 @@ export const useChat = (
       
       // Clear the buffer
       pendingIceCandidatesRef.current = [];
-      console.log('WebRTC connection setup completed successfully');
 
     } catch (error) {
       console.error('WebRTC setup error:', error);
-      clearTimeout(connectionTimeout);
-      clearTimeout(sessionTimeout);
+      clearAllTimeouts();
       setError(error instanceof Error ? error.message : 'Failed to establish connection');
       setConversationState('error');
       disconnect();
     }
-  }, [backendUrl]);
+  }, [backendUrl, conversationState]);
 
   const handleServerMessage = (message: WebRTCMessage) => {
+    // Clear any existing state transition timeout
+    if (stateTransitionTimeoutRef.current) {
+      clearTimeout(stateTransitionTimeoutRef.current);
+      stateTransitionTimeoutRef.current = null;
+    }
+    
     switch (message.type) {
       case 'send_input':
         // Server is asking for input - we can send additional data here
-        console.log('Server requesting input:', message.data);
         break;
         
       case 'fetch_output':
         // Server is sending output data
-        console.log('Server output:', message.data);
         if (typeof message.data === 'string') {
           const agentMessage: Message = {
             id: Date.now().toString(),
@@ -392,15 +401,18 @@ export const useChat = (
           setMessages(prev => [...prev, agentMessage]);
           setConversationState('speaking');
           
-          // Reset to listening if user was listening, otherwise idle
-          setTimeout(() => {
-            setConversationState(wasListeningRef.current ? 'listening' : 'idle');
-          }, 2000);
+          // After speaking, transition to appropriate state
+          stateTransitionTimeoutRef.current = setTimeout(() => {
+            if (wasListeningRef.current) {
+              setConversationState('listening');
+            } else {
+              setConversationState('idle');
+            }
+          }, 1000); // Reduced timeout for better responsiveness
         }
         break;
         
       case 'stopword':
-        console.log('Stopword detected:', message.data);
         setConversationState('processing');
         break;
         
@@ -415,30 +427,35 @@ export const useChat = (
         break;
         
       case 'log':
-        console.log('Server log:', message.data);
         if (message.data === 'pause_detected') {
           setConversationState('processing');
         } else if (message.data === 'response_starting') {
           setConversationState('speaking');
         } else if (message.data === 'started_talking') {
-          setConversationState('speaking');
+          setConversationState('listening');
         } else if (message.data === 'response_ended') {
           // Return to listening if user was listening, otherwise idle
-          setConversationState(wasListeningRef.current ? 'listening' : 'idle');
+          if (wasListeningRef.current) {
+            setConversationState('listening');
+          } else {
+            setConversationState('idle');
+          }
         } else if (message.data === 'session_timeout') {
-          console.log('FastRTC session timeout detected');
           setError('Session timeout - please reconnect');
           setConversationState('error');
           disconnect();
         } else if (message.data === 'speech_detected') {
-          console.log('FastRTC speech detected');
+          // User is speaking, transition to processing
+          setConversationState('processing');
         } else if (message.data === 'silence_detected') {
-          console.log('FastRTC silence detected');
+          // After silence, return to listening if user was listening
+          if (wasListeningRef.current) {
+            setConversationState('listening');
+          } else {
+            setConversationState('idle');
+          }
         }
         break;
-        
-      default:
-        console.log('Unknown message type:', message);
     }
   };
 
@@ -503,31 +520,61 @@ export const useChat = (
   const clearConversation = () => {
     setMessages([]);
     setConversationState('idle');
+    wasListeningRef.current = false;
   };
 
   const disconnect = () => {
+    // Clear all timeouts first
+    clearAllTimeouts();
+    
+    // Stop all media tracks to release microphone
+    if (mediaStreamRef.current) {
+      try {
+        mediaStreamRef.current.getTracks().forEach((track) => {
+          track.stop();
+        });
+      } catch (error) {
+        console.error('Error stopping media tracks:', error);
+      }
+      mediaStreamRef.current = null;
+    }
+    
+    // Close data channel
     if (dataChannelRef.current) {
-      dataChannelRef.current.close();
+      try {
+        dataChannelRef.current.close();
+      } catch (error) {
+        console.error('Error closing data channel:', error);
+      }
       dataChannelRef.current = null;
     }
     
+    // Close peer connection
     if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
+      try {
+        peerConnectionRef.current.close();
+      } catch (error) {
+        console.error('Error closing peer connection:', error);
+      }
       peerConnectionRef.current = null;
     }
     
+    // Clear audio element
     if (audioElementRef?.current) {
-      audioElementRef.current.srcObject = null;
+      try {
+        audioElementRef.current.srcObject = null;
+      } catch (error) {
+        console.error('Error clearing audio element:', error);
+      }
     }
     
-    // Reset ICE candidate state
+    // Reset all refs
     pendingIceCandidatesRef.current = [];
     remoteDescriptionSetRef.current = false;
     wasListeningRef.current = false;
+    webrtcIdRef.current = '';
     
-    // Clear any pending timeouts
-    // Note: sessionTimeout is not accessible here, but it will be cleared when the component unmounts
-    
+    // Reset state
     setIsConnected(false);
     setConversationState('idle');
     setError(null);
@@ -539,16 +586,15 @@ export const useChat = (
       console.log('=== WebRTC Connection Debug ===');
       console.log('Connection State:', peerConnectionRef.current.connectionState);
       console.log('ICE Connection State:', peerConnectionRef.current.iceConnectionState);
-      console.log('ICE Gathering State:', peerConnectionRef.current.iceGatheringState);
       console.log('Signaling State:', peerConnectionRef.current.signalingState);
       
       if (dataChannelRef.current) {
         console.log('Data Channel State:', dataChannelRef.current.readyState);
-        console.log('Data Channel Buffered Amount:', dataChannelRef.current.bufferedAmount);
       }
       
       console.log('Is Connected State:', isConnected);
       console.log('Conversation State:', conversationState);
+      console.log('Was Listening:', wasListeningRef.current);
       console.log('==============================');
     }
   };
