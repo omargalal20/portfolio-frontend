@@ -144,7 +144,19 @@ const PortfolioProject = () => {
                             <Button variant="outline" asChild>
                                 <a href="https://github.com/omargalal20/portfolio-frontend" target="_blank" rel="noopener noreferrer">
                                     <Github className="w-4 h-4 mr-2" />
-                                    View Code
+                                    View Frontend Code
+                                </a>
+                            </Button>
+                            <Button variant="outline" asChild>
+                                <a href="https://github.com/omargalal20/portfolio-backend" target="_blank" rel="noopener noreferrer">
+                                    <Github className="w-4 h-4 mr-2" />
+                                    View Backend Code
+                                </a>
+                            </Button>
+                            <Button variant="outline" asChild>
+                                <a href="https://github.com/omargalal20/portfolio-infrastructure" target="_blank" rel="noopener noreferrer">
+                                    <Github className="w-4 h-4 mr-2" />
+                                    View Infrastructure Code
                                 </a>
                             </Button>
                         </div>
