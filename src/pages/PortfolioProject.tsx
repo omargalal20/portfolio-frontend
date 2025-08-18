@@ -12,7 +12,7 @@ const PortfolioProject = () => {
         window.scrollTo(0, 0);
     }, []);
 
-    const technologies = ["React", "TypeScript", "Tailwind CSS", "FastAPI", "LangChain", "WebRTC", "AWS", "PostgreSQL"];
+    const technologies = ["React", "TypeScript", "FastAPI", "LangGraph", "WebRTC", "AWS", "Supabase", "Vercel", "Cloudflare"];
 
     const targetUsers = [
         {
@@ -70,13 +70,12 @@ const PortfolioProject = () => {
     ];
 
     const techStackItems = [
-        { category: "Frontend", items: ["React", "TypeScript", "Tailwind CSS", "Vite"] },
+        { category: "Frontend", items: ["React", "TypeScript", "Shadcn/ui", "Vite"] },
         { category: "Backend", items: ["FastAPI", "Python"] },
-        { category: "AI/ML", items: ["LangChain", "OpenAI API"] },
-        { category: "Voice Processing", items: ["WebRTC", "Speech Recognition"] },
-        { category: "Database", items: ["PostgreSQL"] },
-        { category: "Cloud", items: ["AWS", "Vercel"] },
-        { category: "UI Components", items: ["Shadcn/ui", "Lucide Icons"] }
+        { category: "AI/ML", items: ["LangGraph", "Google Gemini", "AWS Bedrock Embeddings"] },
+        { category: "Voice Processing", items: ["FastRTC", "WebRTC", "Speech To Text", "Text To Speech"] },
+        { category: "Storage", items: ["Supabase"] },
+        { category: "Cloud", items: ["AWS", "Vercel", "Cloudflare"] }
     ];
 
     const systemDesignImages = [
