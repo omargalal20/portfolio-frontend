@@ -6,8 +6,23 @@ import { Github, ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ProjectImageCarousel } from "./ProjectImageCarousel";
 
+interface Project {
+  title: string;
+  description: string;
+  type: string;
+  technologies: string[];
+  highlights: string[];
+  demo: string;
+  github?: string;
+  githubLinks?: { label: string; url: string }[];
+  url?: string;
+  learnMoreUrl?: string;
+  learnMoreRoute?: string;
+  images?: string[];
+}
+
 export const Projects = () => {
-  const projects = [
+  const projects: Project[] = [
     {
       title: "Heart Arrhythmia Detection System",
       description: "Real-time heart arrhythmia detection from wearable ECG sensors using deep learning and signal processing, achieving 90% accuracy.",
@@ -35,7 +50,7 @@ export const Projects = () => {
       ],
       github: "https://github.com/omargalal20/medical-assistant-chatbot",
       demo: "#",
-      url: "https://medquery-medical-qa-assistant-bsbdkv5n5a-uw.a.run.app/",
+      // url: "https://medquery-medical-qa-assistant-bsbdkv5n5a-uw.a.run.app/", // Commented out Visit App
       learnMoreRoute: "/projects/medquery",
       images: [
         "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/login.png",
@@ -45,6 +60,25 @@ export const Projects = () => {
         "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/patient_management.png",
         "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/medquery/demo/patient_page.png"
       ]
+    },
+    {
+      title: "Portfolio Website",
+      description: "Interactive portfolio showcasing my projects and experience with an AI-powered voice-to-voice agent for natural conversations about my background and work.",
+      type: "Featured Project",
+      technologies: ["React", "TypeScript", "FastRTC", "FastAPI", "LangGraph", "WebRTC", "AWS", "PostgreSQL", "Cloudflare"],
+      highlights: [
+        "AI-powered voice-to-voice agent",
+        "Interactive project showcase",
+        "Real-time WebRTC voice conversations",
+        "Cloudflare Networking"
+      ],
+      githubLinks: [
+        { label: "View Frontend Code", url: "https://github.com/omargalal20/portfolio-frontend" },
+        { label: "View Backend Code", url: "https://github.com/omargalal20/portfolio-backend" },
+        { label: "View Infrastructure Code", url: "https://github.com/omargalal20/portfolio-infrastructure" }
+      ],
+      demo: "#",
+      learnMoreRoute: "/projects/portfolio"
     },
     {
       title: "Supply Chain Data Pipeline",
@@ -85,20 +119,20 @@ export const Projects = () => {
                 <CardTitle className="text-2xl text-gray-900 mb-3">
                   {project.title}
                 </CardTitle>
-                
-                {(project as any).images && (
+
+                {project.images && (
                   <div className="mb-4">
-                    <ProjectImageCarousel 
-                      images={(project as any).images} 
-                      projectTitle={project.title} 
+                    <ProjectImageCarousel
+                      images={project.images}
+                      projectTitle={project.title}
                     />
                   </div>
                 )}
-                
+
                 <p className="text-gray-600 leading-relaxed mb-4">
                   {project.description}
                 </p>
-                
+
                 <div className="grid lg:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div>
@@ -121,7 +155,7 @@ export const Projects = () => {
                       ))}
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-3 pt-4 lg:pt-0">
                     {project.github && (
                       <Button variant="outline" size="sm" asChild>
@@ -131,6 +165,14 @@ export const Projects = () => {
                         </a>
                       </Button>
                     )}
+                    {project.githubLinks && project.githubLinks.map((link, linkIndex) => (
+                      <Button key={linkIndex} variant="outline" size="sm" asChild>
+                        <a href={link.url} target="_blank" rel="noopener noreferrer">
+                          <Github className="w-4 h-4 mr-2" />
+                          {link.label}
+                        </a>
+                      </Button>
+                    ))}
                     {project.url && (
                       <Button size="sm" asChild>
                         <a href={project.url} target="_blank" rel="noopener noreferrer">
@@ -176,10 +218,10 @@ export const Projects = () => {
                   <p className="text-gray-600 text-sm leading-relaxed">
                     {project.description}
                   </p>
-                  {(project as any).images && (
-                    <ProjectImageCarousel 
-                      images={(project as any).images} 
-                      projectTitle={project.title} 
+                  {project.images && (
+                    <ProjectImageCarousel
+                      images={project.images}
+                      projectTitle={project.title}
                     />
                   )}
                 </CardHeader>
@@ -215,6 +257,14 @@ export const Projects = () => {
                         </a>
                       </Button>
                     )}
+                    {project.githubLinks && project.githubLinks.map((link, linkIndex) => (
+                      <Button key={linkIndex} variant="outline" size="sm" asChild>
+                        <a href={link.url} target="_blank" rel="noopener noreferrer">
+                          <Github className="w-4 h-4 mr-2" />
+                          {link.label}
+                        </a>
+                      </Button>
+                    ))}
                     {project.url && (
                       <Button size="sm" asChild>
                         <a href={project.url} target="_blank" rel="noopener noreferrer">

@@ -136,12 +136,12 @@ const MedqueryProject = () => {
               Healthcare-focused Q&A system providing real-time medical insights to healthcare professionals
             </p>
             <div className="flex justify-center gap-4 mt-6">
-              <Button asChild>
+              {/* <Button asChild>
                 <a href="https://medquery-medical-qa-assistant-bsbdkv5n5a-uw.a.run.app/" target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="w-4 h-4 mr-2" />
                   Visit Live App
                 </a>
-              </Button>
+              </Button> */}
               <Button variant="outline" asChild>
                 <a href="https://github.com/omargalal20/medical-assistant-chatbot" target="_blank" rel="noopener noreferrer">
                   <Github className="w-4 h-4 mr-2" />
