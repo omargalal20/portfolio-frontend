@@ -11,12 +11,12 @@ export const Skills = () => {
     },
     {
       title: "Cloud & DevOps",
-      skills: ["AWS", "Azure", "GCP", "Docker", "Kubernetes", "Terraform", "Jenkins", "GitHub Actions"],
+      skills: ["AWS", "Azure", "GCP", "Docker", "Kubernetes", "Terraform", "Jenkins", "GitHub Actions", "Cloudflare"],
       color: "bg-green-100 text-green-800"
     },
     {
       title: "AI/ML Technologies",
-      skills: ["Machine Learning", "Deep Learning", "LangChain", "LangGraph", "LangSmith", "OpenAI", "Prompt Engineering", "Neural Networks", "Model Training"],
+      skills: ["Machine Learning", "Deep Learning", "LangChain", "LangGraph", "LangSmith", "OpenAI", "Prompt Engineering", "Neural Networks", "Model Training", "Context Engineering"],
       color: "bg-purple-100 text-purple-800"
     },
     {
@@ -31,7 +31,7 @@ export const Skills = () => {
     },
     {
       title: "Frontend Technologies",
-      skills: ["React", "Redux", "HTML/CSS", "Axios", "React Router"],
+      skills: ["React", "Redux", "HTML/CSS", "Axios", "React Router", "Next.js"],
       color: "bg-pink-100 text-pink-800"
     }
   ];
