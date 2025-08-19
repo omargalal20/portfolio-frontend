@@ -46,7 +46,7 @@ const PortfolioProject = () => {
         },
         {
             story: "As a user, I want the voice-to-voice agent to provide accurate responses about the developer's projects, experience, and skills.",
-            dependency: "Requires the voice agent to be properly trained on the developer's information."
+            dependency: "Requires the voice agent to have access to the developer's information through RAG."
         },
         {
             story: "As a user, I want the voice-to-voice agent to explain projects, skills, and experiences in a conversational manner so that I can easily understand the developer's profile.",
@@ -85,9 +85,9 @@ const PortfolioProject = () => {
             alt: "Portfolio High-Level Design"
         },
         {
-            title: "Portfolio Agent Graph",
-            url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/portfolio/portfolio-agent-graph.png",
-            alt: "Portfolio Agent Graph"
+            title: "Cloud Architecture",
+            url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/portfolio/portfolio-cloud-architecture.png",
+            alt: "Portfolio Cloud Architecture"
         },
         {
             title: "AWS Architecture",
@@ -95,9 +95,9 @@ const PortfolioProject = () => {
             alt: "Portfolio AWS Architecture"
         },
         {
-            title: "Cloud Architecture",
-            url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/portfolio/portfolio-cloud-architecture.png",
-            alt: "Portfolio Cloud Architecture"
+            title: "Portfolio Agent Graph",
+            url: "https://zznzxfoieamuxdhmbzri.supabase.co/storage/v1/object/public/projects/portfolio/portfolio-agent-graph.png",
+            alt: "Portfolio Agent Graph"
         },
         {
             title: "RAG Ingestion Flow",
@@ -407,6 +407,30 @@ const PortfolioProject = () => {
                                                     className="max-w-full h-auto rounded-lg shadow-lg"
                                                 />
                                             </div>
+                                            {/* Instance Justification for AWS Architecture */}
+                                            {image.title === "AWS Architecture" && (
+                                                <div className="mt-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
+                                                    <h4 className="font-semibold text-blue-900 mb-3">Instance Selection: C5n.large Spot Instance</h4>
+                                                    <div className="space-y-3 text-sm text-blue-800">
+                                                        <div>
+                                                            <span className="font-medium">Compute-Optimized Performance:</span>
+                                                            <p className="mt-1">Dedicated 2 vCPUs @ 3.0 GHz with 5.25 GiB RAM, eliminating CPU throttling issues experienced with T3 instances during real-time voice processing.</p>
+                                                        </div>
+                                                        <div>
+                                                            <span className="font-medium">Enhanced Networking:</span>
+                                                            <p className="mt-1">100 Gbps network throughput with Elastic Network Adapter (ENA) for optimal WebRTC performance and reduced latency.</p>
+                                                        </div>
+                                                        <div>
+                                                            <span className="font-medium">Cost Optimization:</span>
+                                                            <p className="mt-1">Spot pricing provides up to 90% savings while maintaining acceptable interruption risk (~5-10% monthly) for portfolio demonstration purposes.</p>
+                                                        </div>
+                                                        <div>
+                                                            <span className="font-medium">Region Choice (us-east-2):</span>
+                                                            <p className="mt-1">Stable spot pricing averaging $0.032-0.035/hour with low interruption rates, making it ideal for demo sessions and portfolio use cases.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </CardContent>
                                     </Card>
                                 ))}
