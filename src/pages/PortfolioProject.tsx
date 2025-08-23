@@ -139,7 +139,7 @@ const PortfolioProject = () => {
                         <p className="text-xl text-gray-600 max-w-3xl mx-auto">
                             Interactive portfolio showcasing my projects and experience with an AI-powered voice-to-voice agent
                         </p>
-                        <div className="flex justify-center gap-4 mt-6">
+                        <div className="flex flex-col sm:flex-row justify-center gap-4 mt-6">
                             <Button variant="outline" asChild>
                                 <a href="https://github.com/omargalal20/portfolio-frontend" target="_blank" rel="noopener noreferrer">
                                     <Github className="w-4 h-4 mr-2" />

@@ -126,7 +126,7 @@ export const useChat = (
         }
       } catch (error) {
         console.error('Network connectivity issue:', error);
-        setError('Cannot reach server - refresh the page and try again');
+        setError('Cannot reach server - refresh the page and try again in 30 seconds until server reboots');
         setConversationState('error');
         return;
       }
@@ -135,7 +135,7 @@ export const useChat = (
       connectionTimeoutRef.current = setTimeout(() => {
         if (conversationState === 'connecting') {
           console.error('WebRTC connection timeout');
-          setError('Connection timeout - please try again');
+          setError('Connection timeout - please try again in 30 seconds until server reboots');
           setConversationState('error');
           disconnect();
         }
@@ -143,7 +143,7 @@ export const useChat = (
 
       // Add session timeout to match FastRTC session time limit (900 seconds = 15 minutes)
       sessionTimeoutRef.current = setTimeout(() => {
-        setError('Session time limit reached - please reconnect');
+        setError('Session time limit reached - please reconnect in 30 seconds until server reboots');
         setConversationState('error');
         disconnect();
       }, 900000); // 15 minutes
@@ -157,7 +157,7 @@ export const useChat = (
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'failed') {
           console.error('WebRTC connection failed');
-          setError('Connection failed - please try again');
+          setError('Connection failed - please try again in 30 seconds until server reboots');
           setConversationState('error');
           disconnect();
         } else if (pc.connectionState === 'disconnected') {
@@ -170,7 +170,7 @@ export const useChat = (
       pc.oniceconnectionstatechange = () => {
         if (pc.iceConnectionState === 'failed') {
           console.error('ICE connection failed');
-          setError('Network connection failed - please check your internet connection');
+          setError('Network connection failed - please check your internet connection and try again in 30 seconds until server reboots');
           setConversationState('error');
         } else if (pc.iceConnectionState === 'disconnected') {
           setIsConnected(false);
@@ -209,7 +209,7 @@ export const useChat = (
           console.error('Current ICE connection state:', pc.iceConnectionState);
           console.error('Current connection state:', pc.connectionState);
           console.error('Current signaling state:', pc.signalingState);
-          setError('Data channel timeout - connection may be blocked by firewall or network issues');
+          setError('Data channel timeout - connection may be blocked by firewall or network issues. Try again in 30 seconds until server reboots');
           setConversationState('error');
           disconnect();
         }
@@ -237,7 +237,7 @@ export const useChat = (
 
       dataChannel.onerror = (error) => {
         console.error('Data channel error:', error);
-        setError('Data channel error - please try again');
+        setError('Data channel error - please try again in 30 seconds until server reboots');
         setConversationState('error');
       };
 
@@ -371,7 +371,8 @@ export const useChat = (
     } catch (error) {
       console.error('WebRTC setup error:', error);
       clearAllTimeouts();
-      setError(error instanceof Error ? error.message : 'Failed to establish connection');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to establish connection';
+      setError(`${errorMessage} - try again in 30 seconds until server reboots`);
       setConversationState('error');
       disconnect();
     }
@@ -416,11 +417,13 @@ export const useChat = (
         setConversationState('processing');
         break;
         
-      case 'error':
-        console.error('Server error:', message.data);
-        setError(typeof message.data === 'string' ? message.data : 'Server error');
-        setConversationState('error');
-        break;
+              case 'error': {
+          console.error('Server error:', message.data);
+          const serverErrorMessage = typeof message.data === 'string' ? message.data : 'Server error';
+          setError(`${serverErrorMessage} - try again in 30 seconds until server reboots`);
+          setConversationState('error');
+          break;
+        }
         
       case 'warning':
         console.warn('Server warning:', message.data);
@@ -441,7 +444,7 @@ export const useChat = (
             setConversationState('idle');
           }
         } else if (message.data === 'session_timeout') {
-          setError('Session timeout - please reconnect');
+          setError('Session timeout - please reconnect in 30 seconds until server reboots');
           setConversationState('error');
           disconnect();
         } else if (message.data === 'speech_detected') {
